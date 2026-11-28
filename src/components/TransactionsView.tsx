@@ -194,11 +194,11 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
   return (
     <div className="space-y-6 pb-12">
       {/* Top Controls Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="app-page-header flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="min-w-0">
           <h2 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">Ledger & Transactions</h2>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            {totalCount} transaction{totalCount === 1 ? '' : 's'} recorded with double-entry balance integrity.
+            {totalCount} transaction{totalCount === 1 ? '' : 's'} recorded.
           </p>
         </div>
 
@@ -529,7 +529,7 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
 
                     <td className="px-4 py-3.5 align-middle font-semibold text-slate-900 dark:text-white">
                       <div className="flex items-center gap-2">
-                        <span className="truncate max-w-[260px]">{tx.merchant}</span>
+                        <span className="truncate max-w-[160px] sm:max-w-[260px]">{tx.merchant}</span>
                         {tx.is_split === 1 && (
                           <span className="text-[10px] font-bold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-400 px-1.5 py-0.5 rounded border border-indigo-100 dark:border-indigo-900/40 shrink-0">
                             Split

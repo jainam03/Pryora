@@ -1,5 +1,5 @@
 /**
- * PRYORA — Public Early Access Landing Page
+ * PRYORA — Public Landing Page
  *
  * Strategic Positioning:
  * - Core proposition: "Understand your money. Understand your habits."
@@ -24,6 +24,16 @@ import {
   Receipt,
   ShieldCheck,
   TrendingUp,
+  GraduationCap,
+  Briefcase,
+  Laptop,
+  Lock,
+  Database,
+  UserCheck,
+  Download,
+  Sparkles,
+  Wallet,
+  CalendarClock,
 } from 'lucide-react';
 
 interface LandingPageViewProps {
@@ -125,7 +135,6 @@ const SAMPLE_TRANSACTIONS: SampleTransaction[] = [
 interface FaqItem {
   id: string;
   category: 'getting-started' | 'privacy' | 'features';
-  categoryLabel: string;
   q: string;
   a: string;
 }
@@ -134,74 +143,54 @@ const FAQ_ITEMS: FaqItem[] = [
   {
     id: 'what-is-pryora',
     category: 'getting-started',
-    categoryLabel: 'Getting Started',
-    q: 'What is PRYORA?',
-    a: 'PRYORA is a personal finance platform built to help you track income and expenses, organise multiple accounts, manage monthly budgets and recurring bills, monitor savings goals, and understand the spending patterns behind your financial decisions.',
-  },
-  {
-    id: 'who-is-it-for',
-    category: 'getting-started',
-    categoryLabel: 'Getting Started',
-    q: 'Who is PRYORA designed for?',
-    a: 'PRYORA is built for students managing allowances or stipends, early-career professionals balancing salaries, rent, UPI spends, credit cards, and savings, and freelancers or young independent earners managing variable monthly income—especially in India.',
+    q: 'What is PRYORA, and who is it for?',
+    a: 'PRYORA helps students, early-career professionals, and independent earners in India track money, build budgets, and understand their spending habits.',
   },
   {
     id: 'is-it-free',
     category: 'getting-started',
-    categoryLabel: 'Getting Started',
-    q: 'Is PRYORA free to use during Public Early Access?',
-    a: 'Yes. All currently available features—including multi-account tracking, Excel and CSV statement imports, budgets, recurring bills, goals, analytics, and data exports—are free to use during Public Early Access.',
+    q: 'Is PRYORA free to use?',
+    a: 'Yes. All personal finance tracking, budgeting, and statement import features are free to use.',
   },
   {
     id: 'bank-connections',
     category: 'privacy',
-    categoryLabel: 'Privacy & Data',
-    q: 'Do I need to connect my bank account, share net-banking passwords, or grant SMS access?',
-    a: 'No. PRYORA does not connect to third-party bank aggregators, does not ask for your banking passwords or UPI PINs, and does not read your SMS inbox. You stay in control by entering transactions directly or importing your own Excel or CSV statements.',
+    q: 'Do I need to connect my bank or grant SMS access?',
+    a: 'No. Add entries yourself or import Excel/CSV statements. PRYORA never asks for bank passwords, UPI PINs, or SMS permissions.',
   },
   {
     id: 'excel-csv-import',
     category: 'features',
-    categoryLabel: 'Features',
-    q: 'How do I add expenses? Can I import Excel or CSV bank statements?',
-    a: 'You can add transactions manually in seconds—including split transactions and receipt photos—or upload Excel (.xlsx, .xls) workbooks and CSV bank statements using the step-by-step Import Wizard with sheet selection, column mapping, inline editing, and duplicate detection.',
+    q: 'Can I import Excel or CSV bank statements?',
+    a: 'Yes. Use the guided import wizard for .xlsx, .xls, and .csv files, map columns, skip duplicates, and attach receipt images.',
   },
   {
     id: 'data-storage-security',
     category: 'privacy',
-    categoryLabel: 'Privacy & Data',
-    q: 'Where is my financial data stored and how is it isolated?',
-    a: 'Your records are stored in your isolated account inside the PRYORA application server database (SQLite), where every API request checks your session and account ownership so other users cannot view or modify your data. Browser local storage is used only for UI preferences and a user-scoped offline queue that is automatically cleared when you sign out.',
+    q: 'Where is my financial data stored?',
+    a: 'Your records live in an account-isolated database. Browser storage only holds preferences and a user-scoped offline queue that clears on sign-out.',
   },
   {
     id: 'ai-scope',
     category: 'features',
-    categoryLabel: 'Features',
-    q: 'Does PRYORA use AI, and what does it actually do?',
-    a: 'PRYORA is not an AI financial advisor and does not give automated investment advice. Its only smart assistance is optional merchant category suggestion when adding expenses—which runs primarily on built-in merchant keyword rules (covering common Indian and global merchants) with an optional Gemini model fallback only when enabled server-side.',
+    q: 'Does PRYORA use AI or give investment advice?',
+    a: 'PRYORA can optionally suggest transaction categories using keyword rules or Gemini when enabled. It does not provide investment, tax, or credit advice.',
   },
   {
     id: 'export-and-delete',
     category: 'privacy',
-    categoryLabel: 'Privacy & Data',
-    q: 'Can I export my financial records or delete my account anytime?',
-    a: 'Yes. From the Data Hub inside PRYORA, you can export your transactions as CSV or Excel (.xlsx), download a full JSON backup of your workspace, or permanently delete your account and all associated financial records and receipts.',
+    q: 'Can I export my data or delete my account anytime?',
+    a: 'Yes. Export your full ledger as CSV, Excel, or JSON, or permanently delete your account from the Data Hub.',
   },
   {
     id: 'mobile-offline',
     category: 'features',
-    categoryLabel: 'Features',
-    q: 'Does PRYORA work on mobile phones and when I am briefly offline?',
-    a: 'Yes. PRYORA is responsive on mobile screens and can be installed as a Progressive Web App (PWA). If you lose connectivity briefly while signed in, supported entries queue locally for your account and sync back to the server once you reconnect.',
-  },
-  {
-    id: 'roadmap-habits',
-    category: 'getting-started',
-    categoryLabel: 'Getting Started',
-    q: 'What is PRYORA working towards beyond expense tracking?',
-    a: 'Today, PRYORA gives you a reliable ledger, budgets, recurring commitments, goals, and evidence-based spending insights derived from your numbers. As Early Access evolves, we are expanding deeper habit and pattern analysis to help you spot lifestyle drift and make calmer financial choices.',
+    q: 'Does PRYORA work on mobile and offline?',
+    a: 'Yes. Use it in any mobile browser or install it as a PWA. Supported offline entries automatically sync when you reconnect.',
   },
 ];
+
+const QUICK_SEARCH_CHIPS = ['Swiggy', 'UPI', 'Receipt', 'HDFC'];
 
 export const LandingPageView: React.FC<LandingPageViewProps> = ({
   onLaunchApp,
@@ -210,24 +199,18 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({
   const { user, loginDemo } = useAuth();
   const { resolvedTheme, toggleTheme } = useTheme();
 
-  // Interactive 4-tab product preview
   const [activePreviewTab, setActivePreviewTab] = useState<
     'dashboard' | 'transactions' | 'budgets' | 'goals'
   >('dashboard');
 
-  // Interactive live search demo inside Capability Bento
   const [ledgerSearch, setLedgerSearch] = useState<string>('');
 
-  // Interactive Goal Milestone Planner (Indian INR realistic defaults)
   const [goalTarget, setGoalTarget] = useState<number>(30000);
   const [goalSaved, setGoalSaved] = useState<number>(6000);
   const [goalMonthly, setGoalMonthly] = useState<number>(4000);
 
-  // FAQ filtering & accordion
   const [faqFilter, setFaqFilter] = useState<'all' | 'getting-started' | 'privacy' | 'features'>('all');
   const [expandedFaq, setExpandedFaq] = useState<string | null>('what-is-pryora');
-
-  // Live Demo launcher state
   const [demoLoading, setDemoLoading] = useState<boolean>(false);
 
   const handleLaunchDemo = async () => {
@@ -259,11 +242,11 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({
         tx.merchant.toLowerCase().includes(q) ||
         tx.category.toLowerCase().includes(q) ||
         tx.account.toLowerCase().includes(q) ||
-        tx.note.toLowerCase().includes(q)
+        tx.note.toLowerCase().includes(q) ||
+        (q === 'receipt' && tx.hasReceipt)
     );
   }, [ledgerSearch]);
 
-  // Ensure saved slider stays <= target
   const effectiveSaved = Math.min(goalSaved, goalTarget);
   const remainingNeeded = Math.max(0, goalTarget - effectiveSaved);
   const monthsToGoal =
@@ -271,12 +254,16 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({
   const progressPercent =
     goalTarget > 0 ? Math.min(100, Math.round((effectiveSaved / goalTarget) * 100)) : 0;
 
+  const ringRadius = 42;
+  const ringCircumference = 2 * Math.PI * ringRadius;
+  const ringDashOffset = ringCircumference - (progressPercent / 100) * ringCircumference;
+
   const estimatedCompletionLabel = useMemo(() => {
     if (remainingNeeded === 0) return 'Target reached';
     if (monthsToGoal <= 0) return 'Set a monthly amount';
     const targetDate = new Date();
     targetDate.setMonth(targetDate.getMonth() + monthsToGoal);
-    return targetDate.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+    return targetDate.toLocaleDateString('en-IN', { month: 'short', year: 'numeric' });
   }, [remainingNeeded, monthsToGoal]);
 
   const visibleFaqs = useMemo(
@@ -285,19 +272,18 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({
   );
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans antialiased transition-colors selection:bg-emerald-500 selection:text-slate-950">
+    <div className="pryora-landing min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans antialiased transition-colors selection:bg-emerald-500 selection:text-slate-950">
       {/* ========================================================
-          TOP NAVIGATION — Strict 3-Zone Contract
+          STICKY GLASS NAVIGATION
          ======================================================== */}
-      <header className="sticky top-0 z-50 bg-slate-50/90 dark:bg-slate-950/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800/80 transition-colors">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
-          {/* Zone 1: Single-line Brand Wordmark */}
+      <header className="sticky top-0 z-50 bg-slate-50/85 dark:bg-slate-950/85 backdrop-blur-xl border-b border-slate-200/80 dark:border-slate-800/80 transition-colors">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
           <a
             href="#top"
             className="flex items-center gap-2.5 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded-lg"
             aria-label="PRYORA Home"
           >
-            <span className="w-8 h-8 rounded-lg bg-emerald-500 text-slate-950 font-display font-extrabold text-sm flex items-center justify-center tracking-tight">
+            <span className="w-8 h-8 rounded-xl bg-emerald-500 text-slate-950 font-display font-extrabold text-sm flex items-center justify-center tracking-tight shadow-sm shadow-emerald-500/25">
               P
             </span>
             <span className="font-display font-bold text-base tracking-tight text-slate-900 dark:text-white">
@@ -305,43 +291,29 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({
             </span>
           </a>
 
-          {/* Zone 2: 4 Clean Single-Line Nav Links */}
           <nav
             aria-label="Primary"
             className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600 dark:text-slate-300"
           >
-            <a
-              href="#preview"
-              className="hover:text-slate-950 dark:hover:text-white hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
-            >
+            <a href="#preview" className="hover:text-slate-950 dark:hover:text-white transition-colors">
               Product
             </a>
-            <a
-              href="#features"
-              className="hover:text-slate-950 dark:hover:text-white hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
-            >
+            <a href="#features" className="hover:text-slate-950 dark:hover:text-white transition-colors">
               Capabilities
             </a>
-            <a
-              href="#privacy"
-              className="hover:text-slate-950 dark:hover:text-white hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
-            >
+            <a href="#privacy" className="hover:text-slate-950 dark:hover:text-white transition-colors">
               Privacy
             </a>
-            <a
-              href="#faq"
-              className="hover:text-slate-950 dark:hover:text-white hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
-            >
+            <a href="#faq" className="hover:text-slate-950 dark:hover:text-white transition-colors">
               FAQ
             </a>
           </nav>
 
-          {/* Zone 3: Theme Toggle, Sign In (when signed out) & Primary Action */}
-          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             <button
               type="button"
               onClick={toggleTheme}
-              className="w-9 h-9 inline-flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white rounded-lg hover:bg-slate-200/70 dark:hover:bg-slate-800/80 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 shrink-0"
+              className="w-9 h-9 inline-flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white rounded-xl hover:bg-slate-200/70 dark:hover:bg-slate-800/80 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 shrink-0"
               aria-label={resolvedTheme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
             >
               {resolvedTheme === 'dark' ? (
@@ -364,10 +336,10 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({
             <button
               type="button"
               onClick={handlePrimaryStart}
-              className="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm px-4 py-2 rounded-lg inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950"
+              className="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs sm:text-sm px-3.5 sm:px-4 py-2 rounded-xl inline-flex items-center gap-1.5 transition-all shadow-sm shadow-emerald-500/20 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
             >
-              <span>{user ? 'Open Dashboard' : 'Get Started'}</span>
-              <ArrowRight className="w-4 h-4" />
+              <span>{user ? 'Open App' : 'Get Started'}</span>
+              <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </button>
           </div>
         </div>
@@ -375,41 +347,40 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({
 
       <main id="top" className="flex-1">
         {/* ========================================================
-            SECTION 1 — HERO & INTERACTIVE PRODUCT PREVIEW
+            SECTION 1 — FOCUSED HERO & INTERACTIVE PRODUCT PREVIEW
            ======================================================== */}
-        <section className="pt-9 pb-14 sm:pt-12 sm:pb-16 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl mx-auto text-center">
-            {/* Unboxed editorial metadata line */}
-            <p className="text-xs sm:text-sm font-medium text-emerald-700 dark:text-emerald-400 mb-3">
-              Public Early Access · Personal finance built for India
-            </p>
+        <section className="pt-10 pb-14 sm:pt-16 sm:pb-20 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="animate-landing-enter max-w-3xl mx-auto text-center">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-xs font-semibold text-emerald-700 dark:text-emerald-400 mb-5">
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>Personal Finance OS · Built for India</span>
+            </div>
 
-            {/* Primary Headline */}
             <h1
               className="font-display font-bold tracking-tight text-slate-950 dark:text-white mb-4"
               style={{
-                fontSize: 'clamp(2.25rem, 4.4vw, 3.5rem)',
-                lineHeight: 1.08,
+                fontSize: 'clamp(2.15rem, 5vw, 3.75rem)',
+                lineHeight: 1.06,
+                letterSpacing: '-0.035em',
                 textWrap: 'balance',
               }}
             >
-              Understand your money. Understand your habits.
+              Understand your money.{' '}
+              <span className="text-emerald-600 dark:text-emerald-400">Understand your habits.</span>
             </h1>
 
-            {/* Value Proposition */}
-            <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-xl mx-auto mb-6">
-              Track your expenses, organise your finances and discover the spending patterns shaping
-              your financial life.
+            <p className="text-sm sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed max-w-xl mx-auto mb-7">
+              Track everyday UPI, card, and cash spending—spot patterns early without sharing bank
+              passwords.
             </p>
 
-            {/* Focused Primary + Secondary CTAs */}
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mb-5">
               <button
                 type="button"
                 onClick={handlePrimaryStart}
-                className="w-full sm:w-auto bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm px-6 py-2.5 rounded-lg inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950"
+                className="w-full sm:w-auto bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm px-6 py-3 rounded-xl inline-flex items-center justify-center gap-2 transition-all shadow-md shadow-emerald-500/20 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
               >
-                <span>{user ? 'Go to Dashboard' : 'Start Managing Your Money'}</span>
+                <span>{user ? 'Go to Dashboard' : 'Start Free'}</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
 
@@ -417,22 +388,28 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({
                 type="button"
                 onClick={handleLaunchDemo}
                 disabled={demoLoading}
-                className="w-full sm:w-auto bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 font-semibold text-sm px-6 py-2.5 rounded-lg inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 disabled:opacity-60"
+                className="w-full sm:w-auto bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 font-semibold text-sm px-6 py-3 rounded-xl inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 disabled:opacity-60"
               >
                 <PlayCircle className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                <span>{demoLoading ? 'Opening Demo...' : 'Explore Live Demo'}</span>
+                <span>{demoLoading ? 'Opening Demo...' : 'Try Live Demo'}</span>
               </button>
 
               <PWAInstallButton variant="hero" />
             </div>
 
-            {/* Quiet Unboxed Grounding Line — concise single-line rhythm on desktop */}
-            <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
-              <span>No bank passwords required</span>
-              <span aria-hidden="true" className="hidden sm:inline">·</span>
-              <span>Excel & CSV import</span>
-              <span aria-hidden="true" className="hidden sm:inline">·</span>
-              <span>Export or delete anytime</span>
+            <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-medium text-slate-500 dark:text-slate-400">
+              <span className="inline-flex items-center gap-1.5">
+                <Check className="w-3.5 h-3.5 text-emerald-500" />
+                No bank passwords
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Check className="w-3.5 h-3.5 text-emerald-500" />
+                Excel & CSV import
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Check className="w-3.5 h-3.5 text-emerald-500" />
+                Export or delete anytime
+              </span>
             </div>
           </div>
 
@@ -441,18 +418,19 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({
              ======================================================== */}
           <div
             id="preview"
-            className="mt-8 sm:mt-10 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden"
+            className="landing-preview animate-landing-enter-delayed mt-10 sm:mt-12 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border border-slate-200/90 dark:border-slate-800 rounded-2xl overflow-hidden"
           >
             {/* Preview Toolbar */}
-            <div className="px-4 sm:px-6 py-3.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                Sample workspace · Early-career monthly view (INR)
+            <div className="px-4 sm:px-6 py-3 border-b border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-900/90 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-center gap-2 text-xs font-medium text-slate-500 dark:text-slate-400">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+                <span>Interactive preview · Monthly INR workspace</span>
               </div>
 
               <div
                 role="tablist"
                 aria-label="PRYORA product preview views"
-                className="flex items-center gap-1 bg-slate-200/70 dark:bg-slate-800 p-1 rounded-lg overflow-x-auto no-scrollbar"
+                className="flex items-center gap-1 bg-slate-200/70 dark:bg-slate-800 p-1 rounded-xl overflow-x-auto no-scrollbar"
               >
                 {(
                   [
@@ -468,7 +446,7 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({
                     role="tab"
                     aria-selected={activePreviewTab === tab.id}
                     onClick={() => setActivePreviewTab(tab.id)}
-                    className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap shrink-0 ${
                       activePreviewTab === tab.id
                         ? 'bg-white dark:bg-slate-950 text-slate-950 dark:text-white shadow-xs'
                         : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white'
@@ -481,12 +459,12 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({
             </div>
 
             {/* Preview Content */}
-            <div className="p-5 sm:p-8">
+            <div className="p-4 sm:p-7">
               {activePreviewTab === 'dashboard' && (
-                <div className="space-y-6">
-                  {/* Top Summary Metrics */}
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 pb-6 border-b border-slate-200 dark:border-slate-800">
-                    <div>
+                <div key="dashboard" className="animate-tab-panel space-y-6">
+                  {/* Top Summary Metrics + Mini Sparkline */}
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pb-6 border-b border-slate-200 dark:border-slate-800">
+                    <div className="p-4 rounded-xl bg-slate-50/80 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800/80">
                       <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">
                         Total Net Balance
                       </p>
@@ -494,16 +472,16 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({
                         ₹1,14,650
                       </p>
                       <p className="text-xs text-emerald-700 dark:text-emerald-400 font-medium mt-1.5 inline-flex items-center gap-1">
-                        <TrendingUp className="w-3.5 h-3.5" />
-                        <span>Across HDFC Bank, SBI Savings & Cash</span>
+                        <TrendingUp className="w-3.5 h-3.5 shrink-0" />
+                        <span>HDFC, SBI & Cash</span>
                       </p>
                     </div>
 
-                    <div>
+                    <div className="p-4 rounded-xl bg-slate-50/80 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800/80">
                       <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">
                         Monthly Inflow
                       </p>
-                      <p className="text-2xl sm:text-3xl font-display font-bold text-emerald-700 dark:text-emerald-400 font-mono tabular-nums tracking-tight">
+                      <p className="text-2xl sm:text-3xl font-display font-bold text-emerald-600 dark:text-emerald-400 font-mono tabular-nums tracking-tight">
                         +₹68,000
                       </p>
                       <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5">
@@ -511,52 +489,78 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({
                       </p>
                     </div>
 
-                    <div>
-                      <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">
-                        Monthly Outflow
-                      </p>
-                      <p className="text-2xl sm:text-3xl font-display font-bold text-slate-950 dark:text-white font-mono tabular-nums tracking-tight">
-                        ₹36,420
-                      </p>
-                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5">
-                        Savings rate:{' '}
-                        <span className="font-mono font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
-                          46.4%
-                        </span>{' '}
-                        this month
-                      </p>
+                    <div className="p-4 rounded-xl bg-slate-50/80 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800/80 flex items-center justify-between gap-3">
+                      <div>
+                        <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">
+                          Monthly Outflow
+                        </p>
+                        <p className="text-2xl sm:text-3xl font-display font-bold text-slate-950 dark:text-white font-mono tabular-nums tracking-tight">
+                          ₹36,420
+                        </p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5">
+                          Savings rate:{' '}
+                          <span className="font-mono font-semibold text-emerald-600 dark:text-emerald-400">
+                            46.4%
+                          </span>
+                        </p>
+                      </div>
+                      {/* Mini SVG Cashflow Sparkline */}
+                      <svg
+                        viewBox="0 0 80 36"
+                        className="w-20 h-9 shrink-0 text-emerald-500 hidden sm:block"
+                        aria-hidden="true"
+                      >
+                        <defs>
+                          <linearGradient id="sparkFill" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stopColor="currentColor" stopOpacity="0.28" />
+                            <stop offset="100%" stopColor="currentColor" stopOpacity="0" />
+                          </linearGradient>
+                        </defs>
+                        <path
+                          d="M2 28 L16 22 L30 25 L46 14 L62 17 L78 6 L78 36 L2 36 Z"
+                          fill="url(#sparkFill)"
+                        />
+                        <path
+                          d="M2 28 L16 22 L30 25 L46 14 L62 17 L78 6"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2.2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
                     </div>
                   </div>
 
                   {/* Habit Observation + Recent Activity Split */}
-                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8">
                     <div className="lg:col-span-5 space-y-3">
                       <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
-                        Spending patterns noticed
+                        Patterns spotted
                       </h3>
-                      <div className="divide-y divide-slate-200 dark:divide-slate-800 text-sm">
-                        <div className="py-3 first:pt-0">
-                          <p className="font-medium text-slate-900 dark:text-slate-100">
-                            Food delivery & dining is 24% of variable spend
+                      <div className="space-y-2.5 text-sm">
+                        <div className="p-3 rounded-xl bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200/70 dark:border-amber-800/40">
+                          <p className="font-medium text-slate-900 dark:text-slate-100 text-xs sm:text-sm">
+                            Dining is 24% of variable spend
                           </p>
-                          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                            ₹5,400 spent across 11 orders so far — ₹1,600 left in your monthly cap.
-                          </p>
-                        </div>
-                        <div className="py-3">
-                          <p className="font-medium text-slate-900 dark:text-slate-100">
-                            Fixed rent & utilities stay predictable
-                          </p>
-                          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                            ₹16,499 committed to rent, electricity, and broadband (24.3% of income).
+                          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                            ₹5,400 across 11 orders · ₹1,600 left in cap
                           </p>
                         </div>
-                        <div className="py-3 last:pb-0">
-                          <p className="font-medium text-slate-900 dark:text-slate-100">
-                            Savings transfers excluded from expenses
+                        <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800">
+                          <p className="font-medium text-slate-900 dark:text-slate-100 text-xs sm:text-sm">
+                            Fixed rent & bills stay predictable
                           </p>
-                          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                            ₹10,000 moved to SBI Savings keeps your true cash flow accurate.
+                          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                            ₹16,499 committed (24.3% of income)
+                          </p>
+                        </div>
+                        <div className="p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/20 border border-emerald-200/70 dark:border-emerald-800/40">
+                          <p className="font-medium text-slate-900 dark:text-slate-100 text-xs sm:text-sm">
+                            Savings transfers excluded from spend
+                          </p>
+                          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                            ₹10,000 to SBI Savings keeps cash flow accurate
                           </p>
                         </div>
                       </div>
@@ -568,7 +572,7 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({
                           Recent ledger entries
                         </h3>
                         <span className="text-xs text-slate-500 dark:text-slate-400">
-                          Reconciled balances
+                          Reconciled
                         </span>
                       </div>
                       <div className="divide-y divide-slate-200 dark:divide-slate-800 border-t border-b border-slate-200 dark:border-slate-800">
@@ -588,7 +592,7 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({
                             <span
                               className={`font-mono text-sm font-semibold tabular-nums whitespace-nowrap shrink-0 ${
                                 tx.isIncome
-                                  ? 'text-emerald-700 dark:text-emerald-400'
+                                  ? 'text-emerald-600 dark:text-emerald-400'
                                   : 'text-slate-900 dark:text-slate-100'
                               }`}
                             >
@@ -603,40 +607,35 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({
               )}
 
               {activePreviewTab === 'transactions' && (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
+                <div
+                  key="transactions"
+                  className="animate-tab-panel grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 items-start"
+                >
                   <div className="space-y-4">
                     <h3 className="text-base font-semibold text-slate-900 dark:text-white">
-                      Fast entry, split categories, and bank statement import
+                      Fast entry, splits & statement import
                     </h3>
                     <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                      Log a UPI payment, card spend, or cash expense in seconds. Built-in keyword
-                      rules recognise common Indian merchants—like Swiggy, Zepto, Metro, Airtel, or
-                      BESCOM—and suggest the right category automatically, with optional server-side
-                      Gemini fallback when enabled.
+                      Log UPI, card, or cash spends in seconds. Built-in rules recognise Indian
+                      merchants—Swiggy, Zepto, Metro, Airtel—and suggest categories automatically.
                     </p>
-                    <div className="divide-y divide-slate-200 dark:divide-slate-800 border-t border-slate-200 dark:border-slate-800 pt-2 text-sm">
-                      <div className="py-2.5 flex items-center justify-between">
-                        <span className="text-slate-600 dark:text-slate-300">
-                          Excel & CSV statement wizard
-                        </span>
-                        <span className="text-xs font-medium text-slate-900 dark:text-slate-100">
-                          .xlsx, .xls, .csv + sheet picker
+                    <div className="divide-y divide-slate-200 dark:divide-slate-800 border-t border-slate-200 dark:border-slate-800 pt-1 text-sm">
+                      <div className="py-2.5 flex items-center justify-between gap-2">
+                        <span className="text-slate-600 dark:text-slate-300">Statement wizard</span>
+                        <span className="text-xs font-mono font-medium text-slate-900 dark:text-slate-100">
+                          .xlsx, .xls, .csv
                         </span>
                       </div>
-                      <div className="py-2.5 flex items-center justify-between">
-                        <span className="text-slate-600 dark:text-slate-300">
-                          Split transactions
-                        </span>
+                      <div className="py-2.5 flex items-center justify-between gap-2">
+                        <span className="text-slate-600 dark:text-slate-300">Split entries</span>
                         <span className="text-xs font-medium text-slate-900 dark:text-slate-100">
-                          Exact paise-level allocation
+                          Paise-level allocation
                         </span>
                       </div>
-                      <div className="py-2.5 flex items-center justify-between">
-                        <span className="text-slate-600 dark:text-slate-300">
-                          Receipt attachments
-                        </span>
+                      <div className="py-2.5 flex items-center justify-between gap-2">
+                        <span className="text-slate-600 dark:text-slate-300">Receipts</span>
                         <span className="text-xs font-medium text-slate-900 dark:text-slate-100">
-                          JPG, PNG, WebP up to 10MB
+                          JPG, PNG, WebP (10MB)
                         </span>
                       </div>
                     </div>
@@ -649,7 +648,7 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({
                       </span>
                       <span className="text-xs font-medium text-emerald-700 dark:text-emerald-400 inline-flex items-center gap-1">
                         <Check className="w-3.5 h-3.5" />
-                        Category suggested
+                        Auto-categorized
                       </span>
                     </div>
 
@@ -658,17 +657,17 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({
                         <span className="text-xs text-slate-500 dark:text-slate-400 block mb-1">
                           Merchant or narration
                         </span>
-                        <div className="px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 font-medium text-slate-900 dark:text-white">
+                        <div className="px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 font-medium text-slate-900 dark:text-white truncate">
                           UPI / ZEPTO MARKETPLACE
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-2 gap-3">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                           <span className="text-xs text-slate-500 dark:text-slate-400 block mb-1">
                             Suggested category
                           </span>
-                          <div className="px-3 py-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/70 font-medium text-emerald-800 dark:text-emerald-300">
+                          <div className="px-3 py-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/70 font-medium text-emerald-800 dark:text-emerald-300 truncate">
                             Groceries & Supplies
                           </div>
                         </div>
@@ -682,10 +681,10 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({
                         </div>
                       </div>
 
-                      <div className="pt-2 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+                      <div className="pt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
                         <span className="inline-flex items-center gap-1.5">
                           <Receipt className="w-3.5 h-3.5" />
-                          zepto_bill_oct04.jpg attached
+                          zepto_bill_oct04.jpg
                         </span>
                         <span>HDFC Bank (UPI)</span>
                       </div>
@@ -695,14 +694,14 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({
               )}
 
               {activePreviewTab === 'budgets' && (
-                <div className="space-y-5">
+                <div key="budgets" className="animate-tab-panel space-y-5">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-200 dark:border-slate-800">
                     <div>
                       <h3 className="text-base font-semibold text-slate-900 dark:text-white">
                         Monthly spending pacing
                       </h3>
                       <p className="text-xs text-slate-500 dark:text-slate-400">
-                        Planned caps compared against actual spending, including split items
+                        Category caps tracked live, including split transactions
                       </p>
                     </div>
                     <div className="text-sm font-mono tabular-nums font-semibold text-slate-900 dark:text-white">
@@ -710,7 +709,7 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({
                     </div>
                   </div>
 
-                  <div className="space-y-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     {[
                       {
                         name: 'Food & Dining',
@@ -741,22 +740,23 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({
                         spent: 1148,
                         limit: 1500,
                         pct: 77,
-                        status: 'Scheduled renewals tracked · ₹352 left',
+                        status: 'Renewals tracked · ₹352 left',
                         barClass: 'bg-emerald-500',
                       },
                     ].map((b) => (
-                      <div key={b.name} className="space-y-1.5">
+                      <div
+                        key={b.name}
+                        className="p-4 rounded-xl bg-slate-50/70 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800 space-y-2"
+                      >
                         <div className="flex items-baseline justify-between gap-2 text-sm">
-                          <span className="font-medium text-slate-900 dark:text-white">
-                            {b.name}
-                          </span>
-                          <span className="font-mono text-xs sm:text-sm tabular-nums text-slate-600 dark:text-slate-300">
-                            {formatInr(b.spent)} / {formatInr(b.limit)} ({b.pct}%)
+                          <span className="font-medium text-slate-900 dark:text-white">{b.name}</span>
+                          <span className="font-mono text-xs tabular-nums text-slate-600 dark:text-slate-300">
+                            {formatInr(b.spent)} / {formatInr(b.limit)}
                           </span>
                         </div>
                         <div className="w-full h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
                           <div
-                            className={`h-full rounded-full ${b.barClass}`}
+                            className={`h-full rounded-full animate-bar-grow ${b.barClass}`}
                             style={{ width: `${b.pct}%` }}
                           />
                         </div>
@@ -768,24 +768,26 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({
               )}
 
               {activePreviewTab === 'goals' && (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                  <div className="space-y-4">
+                <div key="goals" className="animate-tab-panel grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
+                  <div className="space-y-3">
                     <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
-                      Upcoming recurring commitments
+                      Upcoming bills & subscriptions
                     </h3>
                     <div className="divide-y divide-slate-200 dark:divide-slate-800 border-t border-b border-slate-200 dark:border-slate-800 text-sm">
                       {[
                         { name: 'Shared Flat Rent', due: '1st of every month', amount: '₹14,500' },
-                        { name: 'Airtel Xstream Fiber', due: 'Monthly · Due in 6 days', amount: '₹999' },
-                        { name: 'BESCOM Electricity', due: 'Monthly · Variable estimate', amount: '₹1,050' },
-                        { name: 'Spotify & OTT Bundle', due: 'Monthly · Auto-reminder', amount: '₹449' },
+                        { name: 'Airtel Xstream Fiber', due: 'Due in 6 days', amount: '₹999' },
+                        { name: 'BESCOM Electricity', due: 'Monthly estimate', amount: '₹1,050' },
+                        { name: 'Spotify & OTT Bundle', due: 'Auto-reminder', amount: '₹449' },
                       ].map((item) => (
                         <div key={item.name} className="py-3 flex items-center justify-between gap-4">
-                          <div>
-                            <p className="font-medium text-slate-900 dark:text-white">{item.name}</p>
+                          <div className="min-w-0">
+                            <p className="font-medium text-slate-900 dark:text-white truncate">
+                              {item.name}
+                            </p>
                             <p className="text-xs text-slate-500 dark:text-slate-400">{item.due}</p>
                           </div>
-                          <span className="font-mono font-semibold tabular-nums text-slate-900 dark:text-slate-100 whitespace-nowrap">
+                          <span className="font-mono font-semibold tabular-nums text-slate-900 dark:text-slate-100 whitespace-nowrap shrink-0">
                             {item.amount}
                           </span>
                         </div>
@@ -797,21 +799,21 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({
                     <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
                       Active savings goals
                     </h3>
-                    <div className="space-y-5">
+                    <div className="space-y-4">
                       {[
                         {
                           title: 'Emergency Fund (3 months)',
                           saved: 65000,
                           target: 150000,
                           pct: 43,
-                          note: '₹10,000/month contribution pace',
+                          note: '₹10,000/mo pace',
                         },
                         {
                           title: 'Laptop Upgrade',
                           saved: 28000,
                           target: 75000,
                           pct: 37,
-                          note: 'On track for next year',
+                          note: 'On track',
                         },
                         {
                           title: 'Year-End Travel Fund',
@@ -823,16 +825,14 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({
                       ].map((g) => (
                         <div key={g.title} className="space-y-1.5">
                           <div className="flex items-baseline justify-between gap-2 text-sm">
-                            <span className="font-medium text-slate-900 dark:text-white">
-                              {g.title}
-                            </span>
+                            <span className="font-medium text-slate-900 dark:text-white">{g.title}</span>
                             <span className="font-mono text-xs tabular-nums text-slate-600 dark:text-slate-300">
                               {formatInr(g.saved)} / {formatInr(g.target)}
                             </span>
                           </div>
                           <div className="w-full h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
                             <div
-                              className="h-full bg-emerald-500 rounded-full"
+                              className="h-full bg-emerald-500 rounded-full animate-bar-grow"
                               style={{ width: `${g.pct}%` }}
                             />
                           </div>
@@ -850,114 +850,119 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({
         </section>
 
         {/* ========================================================
-            SECTION 2 — BUILT FOR EVERYDAY FINANCIAL LIVES IN INDIA
+            SECTION 2 — WHO PRYORA IS BUILT FOR
            ======================================================== */}
-        <section className="py-16 sm:py-20 border-t border-slate-200 dark:border-slate-800/80 bg-white dark:bg-slate-900/40">
+        <section className="py-14 sm:py-20 border-t border-slate-200/80 dark:border-slate-800/80 bg-white/70 dark:bg-slate-900/40">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="max-w-2xl mb-12">
-              <p className="text-sm font-medium text-emerald-700 dark:text-emerald-400 mb-2">
+            <div className="max-w-2xl mb-10">
+              <p className="text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 mb-2">
                 Who PRYORA is built for
               </p>
               <h2
                 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-950 dark:text-white"
                 style={{ textWrap: 'balance' }}
               >
-                Approachable clarity, whether it is your first stipend or your fifth salary.
+                Clarity from your first stipend to your fifth salary.
               </h2>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-10">
-              <div className="pt-5 border-t border-slate-200 dark:border-slate-800">
-                <p className="font-mono text-xs font-medium text-slate-500 dark:text-slate-400 mb-3">
-                  01.
-                </p>
-                <h3 className="text-lg font-semibold text-slate-950 dark:text-white mb-2">
-                  Students & young adults
-                </h3>
-                <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                  Keep track of monthly allowances, internship stipends, PG or hostel bills, and
-                  frequent small UPI spends without wading through complex accounting terms.
-                </p>
-              </div>
-
-              <div className="pt-5 border-t border-slate-200 dark:border-slate-800">
-                <p className="font-mono text-xs font-medium text-slate-500 dark:text-slate-400 mb-3">
-                  02.
-                </p>
-                <h3 className="text-lg font-semibold text-slate-950 dark:text-white mb-2">
-                  Early-career professionals
-                </h3>
-                <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                  See how salary splits across rent, food delivery, credit card bills, OTT
-                  subscriptions, and monthly savings—so lifestyle creep never catches you off guard.
-                </p>
-              </div>
-
-              <div className="pt-5 border-t border-slate-200 dark:border-slate-800">
-                <p className="font-mono text-xs font-medium text-slate-500 dark:text-slate-400 mb-3">
-                  03.
-                </p>
-                <h3 className="text-lg font-semibold text-slate-950 dark:text-white mb-2">
-                  Freelancers & independent earners
-                </h3>
-                <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                  Track variable client payments alongside fixed personal expenses, separate
-                  accounts cleanly, and import bank or Excel statements whenever you reconcile.
-                </p>
-              </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
+              {[
+                {
+                  icon: GraduationCap,
+                  title: 'Students & young adults',
+                  desc: 'Track allowances, stipends, hostel costs, and everyday UPI spending in one clear view.',
+                },
+                {
+                  icon: Briefcase,
+                  title: 'Early-career professionals',
+                  desc: 'See how salary splits across rent, dining, recurring bills, and monthly savings.',
+                },
+                {
+                  icon: Laptop,
+                  title: 'Freelancers & earners',
+                  desc: 'Organise variable client income alongside personal expenses and imported statements.',
+                },
+              ].map((persona) => {
+                const Icon = persona.icon;
+                return (
+                  <div
+                    key={persona.title}
+                    className="p-6 rounded-2xl bg-slate-50/90 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 hover:border-emerald-500/40 transition-all"
+                  >
+                    <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-4">
+                      <Icon className="w-5 h-5" />
+                    </div>
+                    <h3 className="text-base font-semibold text-slate-950 dark:text-white mb-1.5">
+                      {persona.title}
+                    </h3>
+                    <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                      {persona.desc}
+                    </p>
+                  </div>
+                );
+              })}
             </div>
           </div>
         </section>
 
         {/* ========================================================
-            SECTION 3 — ASYMMETRIC CAPABILITIES BENTO
+            SECTION 3 — CAPABILITIES BENTO
            ======================================================== */}
-        <section
-          id="features"
-          className="py-16 sm:py-24 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8"
-        >
-          <div className="max-w-2xl mb-12">
-            <p className="text-sm font-medium text-emerald-700 dark:text-emerald-400 mb-2">
-              Implemented capabilities
+        <section id="features" className="py-14 sm:py-20 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-2xl mb-10">
+            <p className="text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 mb-2">
+              Capabilities
             </p>
             <h2
-              className="font-display text-2xl sm:text-4xl font-bold tracking-tight text-slate-950 dark:text-white mb-3"
+              className="font-display text-2xl sm:text-4xl font-bold tracking-tight text-slate-950 dark:text-white mb-2"
               style={{ textWrap: 'balance' }}
             >
-              Everything connected in one ledger, from daily UPI spends to savings goals.
+              One connected ledger for daily spends and goals.
             </h2>
-            <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
-              Every feature listed below is live in PRYORA today—no placeholder modules or coming-soon
-              tabs.
+            <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300">
+              Practical tools for what you earn, spend, and save.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
             {/* Card 1 (Span 2): Interactive Ledger Search */}
-            <div className="md:col-span-2 p-6 sm:p-8 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col justify-between">
+            <div className="md:col-span-2 p-6 sm:p-7 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 flex flex-col justify-between">
               <div>
-                <p className="text-xs font-medium text-emerald-700 dark:text-emerald-400 mb-2">
-                  01. Expense & Income Ledger
-                </p>
-                <h3 className="text-xl font-bold text-slate-950 dark:text-white mb-2">
-                  Search any spend by merchant, category, account, or note.
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                  <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                    01 · Searchable Ledger
+                  </span>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {QUICK_SEARCH_CHIPS.map((chip) => (
+                      <button
+                        key={chip}
+                        type="button"
+                        onClick={() => setLedgerSearch(ledgerSearch === chip ? '' : chip)}
+                        className={`px-2 py-0.5 rounded-md text-[11px] font-medium transition-colors ${
+                          ledgerSearch.toLowerCase() === chip.toLowerCase()
+                            ? 'bg-emerald-500 text-slate-950'
+                            : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                        }`}
+                      >
+                        {chip}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <h3 className="text-lg sm:text-xl font-bold text-slate-950 dark:text-white mb-3">
+                  Find any spend by merchant, category, or account.
                 </h3>
-                <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-5">
-                  Try filtering sample entries right here—type <span className="font-medium text-slate-900 dark:text-slate-100">Swiggy</span>,{' '}
-                  <span className="font-medium text-slate-900 dark:text-slate-100">Zepto</span>,{' '}
-                  <span className="font-medium text-slate-900 dark:text-slate-100">Rent</span>, or{' '}
-                  <span className="font-medium text-slate-900 dark:text-slate-100">UPI</span>.
-                </p>
 
-                <div className="relative mb-4">
+                <div className="relative mb-3">
                   <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
                   <input
                     type="text"
                     value={ledgerSearch}
                     onChange={(e) => setLedgerSearch(e.target.value)}
-                    placeholder="Filter sample ledger entries..."
+                    placeholder="Try 'Swiggy', 'UPI', or 'Receipt'..."
                     aria-label="Filter sample ledger entries"
-                    className="w-full pl-10 pr-16 py-2.5 bg-slate-50 dark:bg-slate-950 rounded-lg text-sm border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900 dark:text-white placeholder:text-slate-400"
+                    className="w-full pl-10 pr-16 py-2.5 bg-slate-50 dark:bg-slate-950 rounded-xl text-sm border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900 dark:text-white placeholder:text-slate-400"
                   />
                   {ledgerSearch && (
                     <button
@@ -970,7 +975,7 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({
                   )}
                 </div>
 
-                <div className="divide-y divide-slate-200 dark:divide-slate-800 border-t border-b border-slate-200 dark:border-slate-800 max-h-52 overflow-y-auto">
+                <div className="divide-y divide-slate-200 dark:divide-slate-800 border-t border-b border-slate-200 dark:border-slate-800 max-h-48 overflow-y-auto">
                   {filteredTransactions.length > 0 ? (
                     filteredTransactions.map((tx) => (
                       <div
@@ -983,13 +988,13 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({
                           </p>
                           <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
                             {tx.category} · {tx.account}
-                            {tx.hasReceipt ? ' · Receipt attached' : ''}
+                            {tx.hasReceipt ? ' · Receipt' : ''}
                           </p>
                         </div>
                         <span
                           className={`font-mono text-sm font-semibold tabular-nums whitespace-nowrap shrink-0 ${
                             tx.isIncome
-                              ? 'text-emerald-700 dark:text-emerald-400'
+                              ? 'text-emerald-600 dark:text-emerald-400'
                               : tx.isTransfer
                                 ? 'text-slate-500 dark:text-slate-400'
                                 : 'text-slate-900 dark:text-slate-100'
@@ -1008,88 +1013,134 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({
               </div>
             </div>
 
-            {/* Card 2: Spending Behaviour & Analytics */}
-            <div className="p-6 sm:p-8 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col justify-between">
+            {/* Card 2: Spending Insights with Mini Visual Bar */}
+            <div className="p-6 sm:p-7 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 flex flex-col justify-between gap-5">
               <div>
-                <p className="text-xs font-medium text-emerald-700 dark:text-emerald-400 mb-2">
-                  02. Spending Insights
-                </p>
-                <h3 className="text-xl font-bold text-slate-950 dark:text-white mb-2">
-                  See where money actually goes each month.
+                <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 block mb-2">
+                  02 · Spending Insights
+                </span>
+                <h3 className="text-lg font-bold text-slate-950 dark:text-white mb-1.5">
+                  See where money goes.
                 </h3>
                 <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                  Review category shares, month-over-month cash flow trends, savings rate, and
-                  evidence-based observations calculated directly from your recorded transactions.
+                  Review category breakdowns and savings rate—internal transfers stay excluded.
                 </p>
               </div>
-              <p className="pt-5 mt-6 border-t border-slate-200 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">
-                Transfers and card bill payments stay excluded from expense totals.
-              </p>
+              <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/70 dark:border-slate-800 space-y-2">
+                <div className="flex justify-between text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                  <span>Top Categories</span>
+                  <span className="font-mono">Oct</span>
+                </div>
+                <div className="flex h-2.5 w-full rounded-full overflow-hidden gap-0.5">
+                  <div className="bg-emerald-500 w-[44%]" title="Housing" />
+                  <div className="bg-teal-400 w-[26%]" title="Groceries" />
+                  <div className="bg-amber-400 w-[18%]" title="Dining" />
+                  <div className="bg-slate-400 w-[12%]" title="Transit" />
+                </div>
+                <div className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-slate-500 dark:text-slate-400">
+                  <span className="inline-flex items-center gap-1">
+                    <span className="w-2 h-2 rounded-full bg-emerald-500" /> Rent
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <span className="w-2 h-2 rounded-full bg-teal-400" /> Groceries
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <span className="w-2 h-2 rounded-full bg-amber-400" /> Dining
+                  </span>
+                </div>
+              </div>
             </div>
 
             {/* Card 3: Multi-Account Organiser */}
-            <div className="p-6 sm:p-8 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-              <p className="text-xs font-medium text-emerald-700 dark:text-emerald-400 mb-2">
-                03. Multiple Accounts
-              </p>
-              <h3 className="text-xl font-bold text-slate-950 dark:text-white mb-2">
-                Bank, UPI, Cash & Credit Cards
-              </h3>
-              <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                Track balances across savings accounts, checking/UPI accounts, wallets, investments,
-                loans, and credit cards with limit utilization and statement due dates.
-              </p>
+            <div className="p-6 sm:p-7 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 flex flex-col justify-between gap-4">
+              <div>
+                <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 block mb-2">
+                  03 · Multiple Accounts
+                </span>
+                <h3 className="text-lg font-bold text-slate-950 dark:text-white mb-1.5">
+                  All accounts together
+                </h3>
+                <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                  Track bank, UPI, cash, wallets, investments, and credit cards in one place.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {['HDFC UPI', 'SBI Savings', 'ICICI Card', 'Cash'].map((acc) => (
+                  <span
+                    key={acc}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-300"
+                  >
+                    <Wallet className="w-3 h-3 text-emerald-500" />
+                    {acc}
+                  </span>
+                ))}
+              </div>
             </div>
 
             {/* Card 4: Monthly Budgets */}
-            <div className="p-6 sm:p-8 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-              <p className="text-xs font-medium text-emerald-700 dark:text-emerald-400 mb-2">
-                04. Monthly Budgets
-              </p>
-              <h3 className="text-xl font-bold text-slate-950 dark:text-white mb-2">
-                Pacing before the month ends
-              </h3>
-              <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                Set practical category caps and monitor pace through the month. Split transactions
-                allocate accurately across categories without double-counting.
-              </p>
+            <div className="p-6 sm:p-7 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 flex flex-col justify-between gap-4">
+              <div>
+                <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 block mb-2">
+                  04 · Monthly Budgets
+                </span>
+                <h3 className="text-lg font-bold text-slate-950 dark:text-white mb-1.5">
+                  Pacing before month-end
+                </h3>
+                <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                  Set category limits and split single bills across multiple categories.
+                </p>
+              </div>
+              <div className="space-y-2">
+                <div className="h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                  <div className="h-full w-3/4 bg-emerald-500 rounded-full" />
+                </div>
+                <div className="h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                  <div className="h-full w-4/5 bg-amber-500 rounded-full" />
+                </div>
+              </div>
             </div>
 
-            {/* Card 5: Savings Goals & Recurring Bills */}
-            <div className="p-6 sm:p-8 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-              <p className="text-xs font-medium text-emerald-700 dark:text-emerald-400 mb-2">
-                05. Goals & Subscriptions
-              </p>
-              <h3 className="text-xl font-bold text-slate-950 dark:text-white mb-2">
-                Commitments & milestones
-              </h3>
-              <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                Log recurring rent, broadband, and OTT subscriptions with renewal reminders, while
-                tracking contribution progress toward emergency funds or big purchases.
-              </p>
+            {/* Card 5: Goals & Subscriptions */}
+            <div className="p-6 sm:p-7 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 flex flex-col justify-between gap-4">
+              <div>
+                <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 block mb-2">
+                  05 · Goals & Bills
+                </span>
+                <h3 className="text-lg font-bold text-slate-950 dark:text-white mb-1.5">
+                  Commitments & milestones
+                </h3>
+                <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                  Stay ahead of recurring renewals alongside your savings targets.
+                </p>
+              </div>
+              <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/70 dark:border-slate-800 text-xs">
+                <span className="inline-flex items-center gap-1.5 font-medium text-slate-700 dark:text-slate-200">
+                  <CalendarClock className="w-3.5 h-3.5 text-emerald-500" />
+                  Fiber Bill · 6d left
+                </span>
+                <span className="font-mono font-semibold text-slate-900 dark:text-white">₹999</span>
+              </div>
             </div>
 
             {/* Card 6 (Span 3): Excel/CSV Statement Importer & Receipts */}
-            <div className="md:col-span-3 p-6 sm:p-8 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div className="md:col-span-3 p-6 sm:p-7 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
               <div className="max-w-2xl">
-                <p className="text-xs font-medium text-emerald-700 dark:text-emerald-400 mb-2 inline-flex items-center gap-1.5">
+                <p className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 mb-1.5 inline-flex items-center gap-1.5">
                   <FileSpreadsheet className="w-4 h-4" />
-                  <span>06. Statement Import & Receipts</span>
+                  <span>06 · Statement Import & Receipts</span>
                 </p>
-                <h3 className="text-xl font-bold text-slate-950 dark:text-white mb-2">
-                  Bring in existing Excel or CSV statements in minutes.
+                <h3 className="text-lg sm:text-xl font-bold text-slate-950 dark:text-white mb-1.5">
+                  Bring your existing bank statements.
                 </h3>
-                <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                  Upload multi-sheet Excel (.xlsx, .xls) workbooks or CSV bank statements, map your
-                  columns side-by-side, fix or edit rows inline, skip duplicates automatically, and
-                  attach receipt images (JPG, PNG, WebP up to 10MB) to any transaction.
+                <p className="text-sm text-slate-600 dark:text-slate-300">
+                  Upload Excel or CSV files, review rows, skip duplicates, and attach receipt photos.
                 </p>
               </div>
               <div className="shrink-0">
                 <button
                   type="button"
                   onClick={handlePrimaryStart}
-                  className="bg-slate-900 dark:bg-emerald-500 hover:bg-slate-800 dark:hover:bg-emerald-400 text-white dark:text-slate-950 font-semibold text-sm px-5 py-3 rounded-lg inline-flex items-center gap-2 transition-colors whitespace-nowrap"
+                  className="w-full lg:w-auto bg-slate-900 dark:bg-emerald-500 hover:bg-slate-800 dark:hover:bg-emerald-400 text-white dark:text-slate-950 font-semibold text-sm px-5 py-3 rounded-xl inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
                 >
                   <span>Try Statement Import</span>
                   <ArrowRight className="w-4 h-4" />
@@ -1102,13 +1153,10 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({
         {/* ========================================================
             SECTION 4 — INTERACTIVE GOAL MILESTONE PLANNER (INR)
            ======================================================== */}
-        <section
-          id="goals-planner"
-          className="py-16 sm:py-20 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8"
-        >
-          <div className="p-6 sm:p-10 rounded-2xl bg-slate-900 dark:bg-slate-900 text-white border border-slate-800">
+        <section id="goals-planner" className="py-12 sm:py-16 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="p-6 sm:p-10 rounded-3xl bg-slate-900 dark:bg-slate-900 text-white border border-slate-800 shadow-xl">
             <div className="max-w-2xl mb-8">
-              <p className="text-sm font-medium text-emerald-400 mb-2">
+              <p className="text-xs font-semibold uppercase tracking-wider text-emerald-400 mb-2">
                 Interactive goal planner
               </p>
               <h2
@@ -1117,13 +1165,12 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({
               >
                 See how steady monthly habits reach a real milestone.
               </h2>
-              <p className="text-sm text-slate-300 leading-relaxed">
-                Adjust a target—whether an emergency buffer, a new phone, or a travel fund—to see
-                your timeline before tracking it inside PRYORA.
+              <p className="text-sm text-slate-300">
+                Adjust target, current savings, and monthly contribution to preview your timeline.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
               {/* Sliders */}
               <div className="lg:col-span-7 space-y-6">
                 <div>
@@ -1149,9 +1196,9 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({
                         setGoalSaved(nextTarget);
                       }
                     }}
-                    className="w-full accent-emerald-500 cursor-pointer"
+                    className="w-full pryora-range"
                   />
-                  <div className="flex justify-between text-xs text-slate-400 font-mono mt-1">
+                  <div className="flex justify-between text-xs text-slate-400 font-mono mt-1.5">
                     <span>₹5,000</span>
                     <span>₹5,00,000</span>
                   </div>
@@ -1174,9 +1221,9 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({
                     step={1000}
                     value={effectiveSaved}
                     onChange={(e) => setGoalSaved(Number(e.target.value))}
-                    className="w-full accent-emerald-500 cursor-pointer"
+                    className="w-full pryora-range"
                   />
-                  <div className="flex justify-between text-xs text-slate-400 font-mono mt-1">
+                  <div className="flex justify-between text-xs text-slate-400 font-mono mt-1.5">
                     <span>₹0</span>
                     <span>{formatInr(goalTarget)}</span>
                   </div>
@@ -1199,43 +1246,62 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({
                     step={500}
                     value={goalMonthly}
                     onChange={(e) => setGoalMonthly(Number(e.target.value))}
-                    className="w-full accent-emerald-500 cursor-pointer"
+                    className="w-full pryora-range"
                   />
-                  <div className="flex justify-between text-xs text-slate-400 font-mono mt-1">
+                  <div className="flex justify-between text-xs text-slate-400 font-mono mt-1.5">
                     <span>₹500</span>
                     <span>₹50,000</span>
                   </div>
                 </div>
               </div>
 
-              {/* Calculated Output */}
+              {/* Calculated Output with SVG Ring */}
               <div className="lg:col-span-5 lg:border-l lg:border-slate-800 lg:pl-8 space-y-5">
-                <div>
-                  <p className="text-xs font-medium text-slate-400 mb-1">Estimated completion</p>
-                  <p className="font-display text-2xl sm:text-3xl font-bold text-white">
-                    {estimatedCompletionLabel}
-                  </p>
-                  <p className="text-xs text-emerald-400 font-medium mt-1 font-mono tabular-nums">
-                    {remainingNeeded === 0
-                      ? '100% funded'
-                      : `${monthsToGoal} ${monthsToGoal === 1 ? 'month' : 'months'} at ${formatInr(goalMonthly)}/month`}
-                  </p>
+                <div className="flex items-center gap-5">
+                  <div className="relative w-24 h-24 shrink-0">
+                    <svg viewBox="0 0 100 100" className="w-full h-full -rotate-90">
+                      <circle
+                        cx="50"
+                        cy="50"
+                        r={ringRadius}
+                        fill="none"
+                        stroke="rgba(148,163,184,0.2)"
+                        strokeWidth="8"
+                      />
+                      <circle
+                        cx="50"
+                        cy="50"
+                        r={ringRadius}
+                        fill="none"
+                        stroke="#10b981"
+                        strokeWidth="8"
+                        strokeLinecap="round"
+                        strokeDasharray={ringCircumference}
+                        strokeDashoffset={ringDashOffset}
+                        className="transition-all duration-300 ease-out"
+                      />
+                    </svg>
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <span className="font-mono text-base font-bold text-white tabular-nums">
+                        {progressPercent}%
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="min-w-0">
+                    <p className="text-xs font-medium text-slate-400 mb-0.5">Estimated completion</p>
+                    <p className="font-display text-2xl sm:text-3xl font-bold text-white truncate">
+                      {estimatedCompletionLabel}
+                    </p>
+                    <p className="text-xs text-emerald-400 font-medium mt-1 font-mono tabular-nums">
+                      {remainingNeeded === 0
+                        ? '100% funded'
+                        : `${monthsToGoal} ${monthsToGoal === 1 ? 'month' : 'months'} to go`}
+                    </p>
+                  </div>
                 </div>
 
-                <div className="space-y-2">
-                  <div className="flex justify-between text-xs text-slate-300 font-mono tabular-nums">
-                    <span>Progress</span>
-                    <span>{progressPercent}%</span>
-                  </div>
-                  <div className="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
-                    <div
-                      className="h-full bg-emerald-500 rounded-full transition-all duration-200"
-                      style={{ width: `${progressPercent}%` }}
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-4 pt-3 border-t border-slate-800 text-xs">
+                <div className="grid grid-cols-2 gap-4 pt-4 border-t border-slate-800 text-xs">
                   <div>
                     <span className="text-slate-400 block mb-0.5">Remaining</span>
                     <span className="font-mono text-sm font-semibold tabular-nums text-white">
@@ -1253,7 +1319,7 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({
                 <button
                   type="button"
                   onClick={handlePrimaryStart}
-                  className="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm px-5 py-3 rounded-lg inline-flex items-center justify-center gap-2 transition-colors"
+                  className="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm px-5 py-3 rounded-xl inline-flex items-center justify-center gap-2 transition-colors"
                 >
                   <span>Track This Goal in PRYORA</span>
                   <ArrowRight className="w-4 h-4" />
@@ -1268,95 +1334,88 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({
            ======================================================== */}
         <section
           id="privacy"
-          className="py-16 sm:py-20 border-t border-slate-200 dark:border-slate-800/80 bg-white dark:bg-slate-900/40"
+          className="py-14 sm:py-20 border-t border-slate-200/80 dark:border-slate-800/80 bg-white/70 dark:bg-slate-900/40"
         >
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="max-w-2xl mb-12">
-              <p className="text-sm font-medium text-emerald-700 dark:text-emerald-400 mb-2 inline-flex items-center gap-1.5">
+            <div className="max-w-2xl mb-10">
+              <p className="text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 mb-2 inline-flex items-center gap-1.5">
                 <ShieldCheck className="w-4 h-4" />
                 <span>Privacy & data handling</span>
               </p>
               <h2
-                className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-950 dark:text-white mb-3"
+                className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-950 dark:text-white"
                 style={{ textWrap: 'balance' }}
               >
-                Clear about how your financial data is stored and protected.
+                Clear about how your data is stored and protected.
               </h2>
-              <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
-                Financial software should earn trust with plain facts, not vague promises. Here is
-                exactly how PRYORA handles your records today.
-              </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="p-6 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-                <h3 className="text-base font-semibold text-slate-950 dark:text-white mb-2">
-                  No bank logins or SMS reading
-                </h3>
-                <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                  PRYORA never asks for your net-banking credentials, UPI PINs, or SMS inbox access.
-                  You record transactions manually or upload your own CSV and Excel files whenever
-                  you choose.
-                </p>
-              </div>
-
-              <div className="p-6 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-                <h3 className="text-base font-semibold text-slate-950 dark:text-white mb-2">
-                  Account-isolated database storage
-                </h3>
-                <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                  Your ledger is persisted on the PRYORA application server in an isolated account
-                  record (SQLite) checked on every API request. Local browser storage only caches UI
-                  preferences and user-scoped offline queues, which clear automatically on sign-out.
-                </p>
-              </div>
-
-              <div className="p-6 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-                <h3 className="text-base font-semibold text-slate-950 dark:text-white mb-2">
-                  Verified sign-in & honest categorization
-                </h3>
-                <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                  Use email and password authentication or optional Google Sign-In backed by
-                  cryptographically verified Firebase ID tokens. Merchant category suggestions rely
-                  primarily on deterministic keyword matching, with optional Gemini fallback only
-                  when enabled server-side.
-                </p>
-              </div>
-
-              <div className="p-6 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-                <h3 className="text-base font-semibold text-slate-950 dark:text-white mb-2">
-                  Export or permanently delete anytime
-                </h3>
-                <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                  Export your ledger in CSV, Excel (.xlsx), or full JSON backup format from the Data
-                  Hub with no lock-in—or permanently delete your account, sessions, transactions,
-                  and receipts directly from inside the app.
-                </p>
-              </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
+              {[
+                {
+                  icon: Lock,
+                  title: 'No bank logins or SMS reading',
+                  desc: 'Never share net-banking passwords, UPI PINs, or SMS access. Log entries yourself or import statements.',
+                },
+                {
+                  icon: Database,
+                  title: 'Account-isolated storage',
+                  desc: 'Records live in your isolated account. Local browser storage only keeps preferences and a scoped offline queue.',
+                },
+                {
+                  icon: UserCheck,
+                  title: 'Verified sign-in & honest categorization',
+                  desc: 'Sign in with email or Google. Category suggestions help sort entries—no investment advice.',
+                },
+                {
+                  icon: Download,
+                  title: 'Export or delete anytime',
+                  desc: 'Download CSV, Excel, or JSON backups, or permanently delete your account from the Data Hub.',
+                },
+              ].map((item) => {
+                const Icon = item.icon;
+                return (
+                  <div
+                    key={item.title}
+                    className="p-6 rounded-2xl bg-slate-50/90 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 flex items-start gap-4 hover:border-emerald-500/40 transition-colors"
+                  >
+                    <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                      <Icon className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <h3 className="text-base font-semibold text-slate-950 dark:text-white mb-1">
+                        {item.title}
+                      </h3>
+                      <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                        {item.desc}
+                      </p>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
         </section>
 
         {/* ========================================================
-            SECTION 6 — 10-QUESTION FILTERABLE FAQ
+            SECTION 6 — FILTERABLE FAQ
            ======================================================== */}
-        <section id="faq" className="py-16 sm:py-24 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <section id="faq" className="py-14 sm:py-20 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="mb-8">
-            <p className="text-sm font-medium text-emerald-700 dark:text-emerald-400 mb-2">
-              Frequently asked questions
+            <p className="text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 mb-2">
+              FAQ
             </p>
             <h2
               className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-950 dark:text-white mb-5"
               style={{ textWrap: 'balance' }}
             >
-              Straight answers about PRYORA Early Access.
+              Straight answers about PRYORA.
             </h2>
 
-            {/* Interactive Filter Tabs */}
-            <div className="inline-flex flex-wrap items-center gap-1 p-1 bg-slate-200/70 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg">
+            <div className="flex items-center gap-1 p-1 bg-slate-200/70 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-x-auto no-scrollbar max-w-full w-fit">
               {(
                 [
-                  { id: 'all', label: 'All questions (10)' },
+                  { id: 'all', label: `All (${FAQ_ITEMS.length})` },
                   { id: 'getting-started', label: 'Getting Started' },
                   { id: 'privacy', label: 'Privacy & Data' },
                   { id: 'features', label: 'Features' },
@@ -1366,7 +1425,7 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({
                   key={tab.id}
                   type="button"
                   onClick={() => setFaqFilter(tab.id)}
-                  className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                     faqFilter === tab.id
                       ? 'bg-white dark:bg-slate-800 text-slate-950 dark:text-white shadow-xs'
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white'
@@ -1387,7 +1446,7 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({
                     type="button"
                     aria-expanded={isOpen}
                     onClick={() => setExpandedFaq(isOpen ? null : item.id)}
-                    className="w-full py-5 text-left flex items-center justify-between gap-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded-md"
+                    className="w-full py-4 sm:py-5 text-left flex items-center justify-between gap-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded-md"
                   >
                     <span className="text-sm sm:text-base font-semibold text-slate-950 dark:text-white">
                       {item.q}
@@ -1399,7 +1458,7 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({
                     />
                   </button>
                   {isOpen && (
-                    <div className="pb-5 pr-8 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                    <div className="pb-4 sm:pb-5 pr-6 text-sm text-slate-600 dark:text-slate-300 leading-relaxed animate-tab-panel">
                       {item.a}
                     </div>
                   )}
@@ -1410,24 +1469,24 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({
         </section>
 
         {/* ========================================================
-            SECTION 7 — FINAL EARLY ACCESS CONVERSION
+            SECTION 7 — FINAL CONVERSION
            ======================================================== */}
-        <section className="py-16 sm:py-20 border-t border-slate-200 dark:border-slate-800/80 bg-white dark:bg-slate-900/40">
+        <section className="py-14 sm:py-20 border-t border-slate-200/80 dark:border-slate-800/80 bg-white/70 dark:bg-slate-900/40">
           <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
             <h2
-              className="font-display text-2xl sm:text-4xl font-bold tracking-tight text-slate-950 dark:text-white mb-4"
+              className="font-display text-2xl sm:text-4xl font-bold tracking-tight text-slate-950 dark:text-white mb-3"
               style={{ textWrap: 'balance' }}
             >
               Your financial habits deserve a closer look.
             </h2>
-            <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 max-w-xl mx-auto mb-8 leading-relaxed">
-              Explore PRYORA, try the current experience and help shape what comes next.
+            <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 max-w-lg mx-auto mb-7">
+              Try PRYORA in seconds and help shape what comes next.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
               <button
                 type="button"
                 onClick={handlePrimaryStart}
-                className="w-full sm:w-auto bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm px-6 py-3 rounded-lg inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
+                className="w-full sm:w-auto bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm px-6 py-3 rounded-xl inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap shadow-md shadow-emerald-500/20"
               >
                 <span>{user ? 'Go to Dashboard' : 'Explore PRYORA'}</span>
                 <ArrowRight className="w-4 h-4" />
@@ -1436,7 +1495,7 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({
                 type="button"
                 onClick={handleLaunchDemo}
                 disabled={demoLoading}
-                className="w-full sm:w-auto bg-slate-50 dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 font-semibold text-sm px-6 py-3 rounded-lg inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap disabled:opacity-60"
+                className="w-full sm:w-auto bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 font-semibold text-sm px-6 py-3 rounded-xl inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap disabled:opacity-60"
               >
                 <span>{demoLoading ? 'Opening Demo...' : 'Try the Demo'}</span>
               </button>
@@ -1448,23 +1507,21 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({
       {/* ========================================================
           QUIET FOOTER
          ======================================================== */}
-      <footer className="border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 py-10">
+      <footer className="border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 py-8 sm:py-10">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
           <div className="space-y-1.5">
             <div className="flex items-center gap-2">
-              <span className="w-6 h-6 rounded-md bg-emerald-500 text-slate-950 font-display font-extrabold text-xs flex items-center justify-center">
+              <span className="w-6 h-6 rounded-lg bg-emerald-500 text-slate-950 font-display font-extrabold text-xs flex items-center justify-center">
                 P
               </span>
               <span className="font-display font-bold text-sm tracking-tight text-slate-900 dark:text-white">
                 PRYORA
               </span>
-              <span className="text-xs text-slate-500 dark:text-slate-400">
-                · Public Early Access
-              </span>
+              <span className="text-xs text-slate-500 dark:text-slate-400">· Personal Finance OS</span>
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md">
-              Personal finance tracking and spending visibility tool. PRYORA does not provide
-              regulated investment, tax, or credit advice.
+              Personal finance tracking and spending visibility tool. Does not provide regulated
+              investment, tax, or credit advice.
             </p>
           </div>
 

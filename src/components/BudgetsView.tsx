@@ -116,11 +116,11 @@ export const BudgetsView: React.FC<BudgetsViewProps> = ({ categories, onDataChan
   return (
     <div className="space-y-6 pb-12">
       {/* Top Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="app-page-header flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">Budgets & Spending Velocity</h2>
           <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-            Pacing calculations account for elapsed days in the month and projected burn rates.
+            Set monthly limits and see how your spending is tracking.
           </p>
         </div>
 

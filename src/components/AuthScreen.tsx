@@ -10,6 +10,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 import {
   ArrowLeft,
   ArrowRight,
@@ -19,6 +20,8 @@ import {
   ShieldCheck,
   PlayCircle,
   Zap,
+  Sun,
+  Moon,
 } from 'lucide-react';
 
 interface AuthScreenProps {
@@ -31,6 +34,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
   initialMode = 'signin',
 }) => {
   const { login, register, quickStart, loginDemo, loginWithGoogle } = useAuth();
+  const { resolvedTheme, toggleTheme } = useTheme();
 
   const [mode, setMode] = useState<'signin' | 'signup'>(initialMode);
   const [displayName, setDisplayName] = useState<string>('');
@@ -114,241 +118,264 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col justify-center py-8 sm:py-12 px-4 sm:px-6 lg:px-8 text-slate-900 dark:text-white relative overflow-hidden font-sans transition-colors">
-      {/* Header Branding — aligned to card width with symmetric brand lockup */}
-      <div className="mx-auto w-full max-w-md relative z-10">
-        <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
-          <div className="flex justify-start">
-            {onBackToLanding && (
-              <button
-                type="button"
-                onClick={onBackToLanding}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors whitespace-nowrap py-1 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-              >
-                <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
-                <span>Home</span>
-              </button>
-            )}
-          </div>
-
-          <div className="inline-flex items-center justify-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-emerald-500 text-slate-950 font-display font-extrabold text-base flex items-center justify-center tracking-tight shadow-sm shadow-emerald-500/20 shrink-0">
-              P
-            </div>
-            <h1 className="font-display text-2xl font-extrabold tracking-tight text-slate-950 dark:text-white leading-none">
-              PRYORA
-            </h1>
-          </div>
-
-          <div aria-hidden="true" />
-        </div>
-
-        <p className="mt-2.5 text-center text-xs sm:text-sm text-slate-600 dark:text-slate-400 font-medium">
-          Understand your money. Understand your habits.
-        </p>
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col text-slate-900 dark:text-white relative overflow-x-clip font-sans transition-colors selection:bg-emerald-500 selection:text-slate-950">
+      {/* Subtle ambient glow matching landing page */}
+      <div
+        className="pointer-events-none fixed inset-0 overflow-hidden z-0 opacity-50 dark:opacity-30"
+        aria-hidden="true"
+      >
+        <div className="absolute -top-36 left-1/2 -translate-x-1/2 w-[560px] h-[300px] bg-gradient-to-tr from-emerald-500/20 via-teal-400/15 to-transparent rounded-full blur-3xl" />
       </div>
 
-      <div className="mt-6 mx-auto w-full max-w-md relative z-10">
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 py-7 px-6 sm:px-8 shadow-sm dark:shadow-xl rounded-2xl">
-          {/* Mode Tabs */}
-          <div className="grid grid-cols-2 gap-1 p-1 bg-slate-100 dark:bg-slate-950/70 rounded-xl border border-slate-200/80 dark:border-slate-800 mb-5">
+      {/* Minimal Top Bar */}
+      <header className="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+        <div>
+          {onBackToLanding && (
             <button
               type="button"
-              onClick={() => {
-                setMode('signin');
-                setError(null);
-              }}
-              className={`py-2 text-xs font-bold rounded-lg transition-colors whitespace-nowrap ${
-                mode === 'signin'
-                  ? 'bg-white dark:bg-slate-800 text-slate-950 dark:text-white shadow-2xs'
-                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
-              }`}
+              onClick={onBackToLanding}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white px-2.5 py-1.5 rounded-xl hover:bg-slate-200/70 dark:hover:bg-slate-800/80 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
             >
-              Sign In
+              <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
+              <span>Back to Home</span>
             </button>
-            <button
-              type="button"
-              onClick={() => {
-                setMode('signup');
-                setError(null);
-              }}
-              className={`py-2 text-xs font-bold rounded-lg transition-colors whitespace-nowrap ${
-                mode === 'signup'
-                  ? 'bg-white dark:bg-slate-800 text-slate-950 dark:text-white shadow-2xs'
-                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
-              }`}
-            >
-              Create Account
-            </button>
-          </div>
-
-          {error && (
-            <div className="mb-5 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/70 border border-rose-200 dark:border-rose-800/80 text-rose-700 dark:text-rose-200 text-xs leading-relaxed">
-              {error}
-            </div>
           )}
+        </div>
 
-          {/* Google Sign-In */}
-          <button
-            id="btn_google_signin"
-            type="button"
-            onClick={handleGoogleSignIn}
-            disabled={googleLoading || loading}
-            className="w-full py-3 px-4 rounded-xl bg-slate-50 dark:bg-white hover:bg-slate-100 border border-slate-300 dark:border-transparent text-slate-900 font-bold text-xs flex items-center justify-center gap-2.5 transition-colors disabled:opacity-50"
-          >
-            <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                fill="#4285F4"
-                d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
-              />
-              <path
-                fill="#34A853"
-                d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
-              />
-              <path
-                fill="#FBBC05"
-                d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"
-              />
-              <path
-                fill="#EA4335"
-                d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
-              />
-            </svg>
-            <span>{googleLoading ? 'Verifying Google account...' : 'Continue with Google'}</span>
-          </button>
+        <button
+          type="button"
+          onClick={toggleTheme}
+          className="w-9 h-9 inline-flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white rounded-xl hover:bg-slate-200/70 dark:hover:bg-slate-800/80 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+          aria-label={resolvedTheme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+        >
+          {resolvedTheme === 'dark' ? (
+            <Sun className="w-4 h-4 text-amber-400" />
+          ) : (
+            <Moon className="w-4 h-4" />
+          )}
+        </button>
+      </header>
 
-          <div className="relative flex items-center justify-center my-5">
-            <div className="border-t border-slate-200 dark:border-slate-800 w-full" />
-            <span className="bg-white dark:bg-slate-900 px-3 text-[11px] font-medium text-slate-500 absolute">
-              or with email & password
-            </span>
+      {/* Centered Auth Card */}
+      <main className="relative z-10 flex-1 flex flex-col items-center justify-center px-4 pb-10 pt-2">
+        <div className="w-full max-w-[420px] animate-landing-enter">
+          {/* Brand Lockup */}
+          <div className="text-center mb-6">
+            <div className="inline-flex items-center justify-center gap-2.5 mb-2">
+              <div className="w-9 h-9 rounded-xl bg-emerald-500 text-slate-950 font-display font-extrabold text-base flex items-center justify-center tracking-tight shadow-sm shadow-emerald-500/25">
+                P
+              </div>
+              <span className="font-display text-2xl font-extrabold tracking-tight text-slate-950 dark:text-white">
+                PRYORA
+              </span>
+            </div>
+            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+              Understand your money. Understand your habits.
+            </p>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-3.5">
-            {mode === 'signup' && (
+          <div className="bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800/90 p-6 sm:p-7 shadow-xl shadow-slate-950/5 dark:shadow-black/40 rounded-3xl">
+            {/* Mode Tabs */}
+            <div className="grid grid-cols-2 gap-1 p-1 bg-slate-100 dark:bg-slate-950/80 rounded-xl border border-slate-200/80 dark:border-slate-800 mb-5">
+              <button
+                type="button"
+                onClick={() => {
+                  setMode('signin');
+                  setError(null);
+                }}
+                className={`py-2 text-xs font-bold rounded-lg transition-all whitespace-nowrap ${
+                  mode === 'signin'
+                    ? 'bg-white dark:bg-slate-800 text-slate-950 dark:text-white shadow-xs'
+                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                }`}
+              >
+                Sign In
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMode('signup');
+                  setError(null);
+                }}
+                className={`py-2 text-xs font-bold rounded-lg transition-all whitespace-nowrap ${
+                  mode === 'signup'
+                    ? 'bg-white dark:bg-slate-800 text-slate-950 dark:text-white shadow-xs'
+                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                }`}
+              >
+                Create Account
+              </button>
+            </div>
+
+            {error && (
+              <div className="mb-4 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800/80 text-rose-700 dark:text-rose-200 text-xs leading-relaxed">
+                {error}
+              </div>
+            )}
+
+            {/* Google Sign-In — harmonized across light and dark modes */}
+            <button
+              id="btn_google_signin"
+              type="button"
+              onClick={handleGoogleSignIn}
+              disabled={googleLoading || loading}
+              className="w-full h-11 px-4 rounded-xl bg-white hover:bg-slate-50 dark:bg-slate-800/90 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700/80 text-slate-900 dark:text-white font-semibold text-xs flex items-center justify-center gap-2.5 transition-colors shadow-2xs disabled:opacity-50"
+            >
+              <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  fill="#4285F4"
+                  d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+                />
+                <path
+                  fill="#34A853"
+                  d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+                />
+                <path
+                  fill="#FBBC05"
+                  d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"
+                />
+                <path
+                  fill="#EA4335"
+                  d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
+                />
+              </svg>
+              <span>{googleLoading ? 'Verifying Google account...' : 'Continue with Google'}</span>
+            </button>
+
+            {/* Clean Flex Divider */}
+            <div className="flex items-center gap-3 my-5">
+              <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
+              <span className="text-[11px] font-medium text-slate-400 dark:text-slate-500 whitespace-nowrap">
+                or with email
+              </span>
+              <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
+            </div>
+
+            <form onSubmit={handleSubmit} className="space-y-3.5">
+              {mode === 'signup' && (
+                <div>
+                  <label
+                    htmlFor="input_auth_name"
+                    className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
+                  >
+                    Your Name (optional)
+                  </label>
+                  <div className="relative">
+                    <UserIcon className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      id="input_auth_name"
+                      type="text"
+                      placeholder="e.g. Riya Patel"
+                      value={displayName}
+                      onChange={e => setDisplayName(e.target.value)}
+                      className="w-full h-11 pl-10 pr-3.5 bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-xl text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/25 focus:border-emerald-500 transition-all font-medium"
+                    />
+                  </div>
+                </div>
+              )}
+
               <div>
                 <label
-                  htmlFor="input_auth_name"
+                  htmlFor="input_auth_email"
                   className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
                 >
-                  Your Name (optional)
+                  Email Address
                 </label>
                 <div className="relative">
-                  <UserIcon className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <Mail className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
-                    id="input_auth_name"
-                    type="text"
-                    placeholder="e.g. Riya Patel"
-                    value={displayName}
-                    onChange={e => setDisplayName(e.target.value)}
-                    className="w-full pl-10 pr-3.5 py-2.5 bg-slate-50 dark:bg-slate-800/70 border border-slate-300 dark:border-slate-700/80 rounded-xl text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all font-medium"
+                    id="input_auth_email"
+                    type="email"
+                    required
+                    autoComplete="email"
+                    placeholder="name@example.com"
+                    value={email}
+                    onChange={e => setEmail(e.target.value)}
+                    className="w-full h-11 pl-10 pr-3.5 bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-xl text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/25 focus:border-emerald-500 transition-all font-medium"
                   />
                 </div>
               </div>
-            )}
 
-            <div>
-              <label
-                htmlFor="input_auth_email"
-                className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
-              >
-                Email Address
-              </label>
-              <div className="relative">
-                <Mail className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input
-                  id="input_auth_email"
-                  type="email"
-                  required
-                  autoComplete="email"
-                  placeholder="name@example.com"
-                  value={email}
-                  onChange={e => setEmail(e.target.value)}
-                  className="w-full pl-10 pr-3.5 py-2.5 bg-slate-50 dark:bg-slate-800/70 border border-slate-300 dark:border-slate-700/80 rounded-xl text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all font-medium"
-                />
+              <div>
+                <label
+                  htmlFor="input_auth_password"
+                  className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
+                >
+                  Password
+                </label>
+                <div className="relative">
+                  <Lock className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    id="input_auth_password"
+                    type="password"
+                    required
+                    autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
+                    minLength={mode === 'signup' ? 8 : undefined}
+                    placeholder={mode === 'signup' ? 'At least 8 characters' : 'Enter your password'}
+                    value={password}
+                    onChange={e => setPassword(e.target.value)}
+                    className="w-full h-11 pl-10 pr-3.5 bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-xl text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/25 focus:border-emerald-500 transition-all"
+                  />
+                </div>
+                {mode === 'signin' && (
+                  <p className="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+                    Google accounts recover via Google; self-serve email reset is coming soon.
+                  </p>
+                )}
               </div>
-            </div>
 
-            <div>
-              <label
-                htmlFor="input_auth_password"
-                className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
+              <button
+                id="btn_auth_continue"
+                type="submit"
+                disabled={loading || googleLoading}
+                className="w-full h-11 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-md shadow-emerald-500/20 disabled:opacity-50"
               >
-                Password
-              </label>
-              <div className="relative">
-                <Lock className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input
-                  id="input_auth_password"
-                  type="password"
-                  required
-                  autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
-                  minLength={mode === 'signup' ? 8 : undefined}
-                  placeholder={mode === 'signup' ? 'At least 8 characters' : 'Enter your password'}
-                  value={password}
-                  onChange={e => setPassword(e.target.value)}
-                  className="w-full pl-10 pr-3.5 py-2.5 bg-slate-50 dark:bg-slate-800/70 border border-slate-300 dark:border-slate-700/80 rounded-xl text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
-                />
-              </div>
-              {mode === 'signin' && (
-                <p className="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400">
-                  Forgot password? Early Access accounts using Google Sign-In recover directly via Google. Self-serve email password reset is on our roadmap.
-                </p>
-              )}
+                <span>
+                  {loading
+                    ? mode === 'signup'
+                      ? 'Creating Workspace...'
+                      : 'Signing In...'
+                    : mode === 'signup'
+                      ? 'Create Account'
+                      : 'Sign In'}
+                </span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </form>
+
+            {/* Compact Side-by-Side Secondary Options */}
+            <div className="mt-5 pt-4 border-t border-slate-200/80 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <button
+                id="btn_quick_demo"
+                type="button"
+                onClick={handleQuickDemo}
+                disabled={loading || googleLoading}
+                className="h-10 px-3 rounded-xl border border-emerald-200/80 dark:border-emerald-500/25 bg-emerald-50/80 dark:bg-emerald-500/10 hover:bg-emerald-100/80 dark:hover:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap disabled:opacity-50"
+              >
+                <PlayCircle className="w-3.5 h-3.5 shrink-0" />
+                <span>Live Demo</span>
+              </button>
+
+              <button
+                id="btn_instant_start"
+                type="button"
+                onClick={handleGuestStart}
+                disabled={loading || googleLoading}
+                className="h-10 px-3 rounded-xl bg-slate-100/90 dark:bg-slate-800/70 hover:bg-slate-200/80 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-medium flex items-center justify-center gap-1.5 transition-colors border border-slate-200/80 dark:border-slate-700/70 whitespace-nowrap disabled:opacity-50"
+              >
+                <Zap className="w-3.5 h-3.5 text-amber-500 dark:text-amber-400 shrink-0" />
+                <span>Guest Workspace</span>
+              </button>
             </div>
+          </div>
 
-            <button
-              id="btn_auth_continue"
-              type="submit"
-              disabled={loading || googleLoading}
-              className="w-full py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs flex items-center justify-center gap-2 transition-colors disabled:opacity-50"
-            >
-              <span>
-                {loading
-                  ? mode === 'signup'
-                    ? 'Creating Workspace...'
-                    : 'Signing In...'
-                  : mode === 'signup'
-                    ? 'Create Early Access Account'
-                    : 'Sign In'}
-              </span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          </form>
-
-          {/* Secondary options: Live Demo & Temporary Guest Workspace */}
-          <div className="mt-5 pt-4 border-t border-slate-200 dark:border-slate-800 space-y-2.5">
-            <button
-              id="btn_quick_demo"
-              type="button"
-              onClick={handleQuickDemo}
-              disabled={loading || googleLoading}
-              className="w-full py-2.5 px-3 rounded-xl border border-emerald-200 dark:border-emerald-500/25 bg-emerald-50 dark:bg-emerald-500/10 hover:bg-emerald-100/80 dark:hover:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-xs font-semibold flex items-center justify-center gap-2 transition-colors disabled:opacity-50"
-            >
-              <PlayCircle className="w-4 h-4" />
-              <span>Explore Live Demo (Sample INR Data)</span>
-            </button>
-
-            <button
-              id="btn_instant_start"
-              type="button"
-              onClick={handleGuestStart}
-              disabled={loading || googleLoading}
-              className="w-full py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-slate-800/70 hover:bg-slate-200/80 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-medium flex items-center justify-center gap-2 transition-colors border border-slate-200 dark:border-slate-700/70 disabled:opacity-50"
-            >
-              <Zap className="w-3.5 h-3.5 text-amber-500 dark:text-amber-400" />
-              <span>Start Blank Guest Workspace (No Email)</span>
-            </button>
+          {/* Honest Security Footer */}
+          <div className="mt-5 flex items-center justify-center gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+            <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-500 shrink-0" />
+            <span>No bank passwords or account linking required</span>
           </div>
         </div>
-
-        {/* Honest Security Footer */}
-        <div className="mt-5 flex items-center justify-center gap-3 text-[11px] text-slate-500 dark:text-slate-400">
-          <span className="flex items-center gap-1.5">
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-500" /> No bank passwords or account linking required
-          </span>
-        </div>
-      </div>
+      </main>
     </div>
   );
 };

@@ -212,11 +212,11 @@ export const AccountsView: React.FC<AccountsViewProps> = ({ accounts, onRefresh 
   return (
     <div className="space-y-6 pb-12">
       {/* Top Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="app-page-header flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">Accounts & Net Worth</h2>
           <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-            Real-time balance computation derived from double-entry ledger transactions.
+            See balances across your bank, cash, credit, and investment accounts.
           </p>
         </div>
 
@@ -333,18 +333,18 @@ export const AccountsView: React.FC<AccountsViewProps> = ({ accounts, onRefresh 
 
               return (
                 <div key={card.id} className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl p-5 sm:p-6 rounded-3xl border border-slate-200/80 dark:border-white/10 shadow-xs dark:shadow-slate-950/40 space-y-4 hover:border-slate-300 dark:hover:border-slate-700 transition-all">
-                  <div className="flex items-start justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-2xl bg-rose-50 dark:bg-rose-950/50 border border-rose-100 dark:border-rose-900/40 flex items-center justify-center text-rose-600 dark:text-rose-400 shadow-2xs">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="flex items-center gap-3 min-w-0 flex-1">
+                      <div className="w-10 h-10 rounded-2xl bg-rose-50 dark:bg-rose-950/50 border border-rose-100 dark:border-rose-900/40 flex items-center justify-center text-rose-600 dark:text-rose-400 shadow-2xs shrink-0">
                         <CreditCard className="w-5 h-5" />
                       </div>
-                      <div>
-                        <h4 className="text-sm font-bold text-slate-900 dark:text-white">{card.name}</h4>
-                        <span className="text-xs text-slate-500 dark:text-slate-400">{card.institution || 'Credit Card'}</span>
+                      <div className="min-w-0">
+                        <h4 className="text-sm font-bold text-slate-900 dark:text-white truncate">{card.name}</h4>
+                        <span className="text-xs text-slate-500 dark:text-slate-400 truncate block">{card.institution || 'Credit Card'}</span>
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 shrink-0">
                       <button
                         type="button"
                         onClick={() => openPayCardModal(card)}

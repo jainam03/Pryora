@@ -55,19 +55,19 @@ export const AnalyticsView: React.FC = () => {
   return (
     <div className="space-y-6 pb-12">
       {/* Top Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="app-page-header flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">Analytics & Cash Flow Trends</h2>
           <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-            Evidence-based financial breakdown strictly isolating transfers from operational cash flows.
+            Explore income, spending, and category trends over time.
           </p>
         </div>
 
-        <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1.5 rounded-2xl border border-slate-200/80 dark:border-white/5">
+        <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1.5 rounded-2xl border border-slate-200/80 dark:border-white/5 overflow-x-auto no-scrollbar max-w-full">
           <button
             type="button"
             onClick={() => setPeriod('current_month')}
-            className={`px-3 py-1.5 text-xs font-bold rounded-xl transition-all ${
+            className={`px-3 py-1.5 text-xs font-bold rounded-xl transition-all whitespace-nowrap shrink-0 ${
               period === 'current_month'
                 ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-2xs'
                 : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
@@ -78,7 +78,7 @@ export const AnalyticsView: React.FC = () => {
           <button
             type="button"
             onClick={() => setPeriod('last_30_days')}
-            className={`px-3 py-1.5 text-xs font-bold rounded-xl transition-all ${
+            className={`px-3 py-1.5 text-xs font-bold rounded-xl transition-all whitespace-nowrap shrink-0 ${
               period === 'last_30_days'
                 ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-2xs'
                 : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
@@ -89,7 +89,7 @@ export const AnalyticsView: React.FC = () => {
           <button
             type="button"
             onClick={() => setPeriod('this_year')}
-            className={`px-3 py-1.5 text-xs font-bold rounded-xl transition-all ${
+            className={`px-3 py-1.5 text-xs font-bold rounded-xl transition-all whitespace-nowrap shrink-0 ${
               period === 'this_year'
                 ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-2xs'
                 : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
@@ -181,15 +181,15 @@ export const AnalyticsView: React.FC = () => {
             <div className="space-y-3.5">
               {spendingData.categories.map((c: any) => (
                 <div key={c.id} className="space-y-1.5">
-                  <div className="flex items-center justify-between text-xs">
-                    <div className="flex items-center gap-2">
-                      <div className="w-6 h-6 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700">
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <div className="flex items-center gap-2 min-w-0 flex-1">
+                      <div className="w-6 h-6 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 shrink-0">
                         <CategoryIcon name={c.icon} className="w-3.5 h-3.5" />
                       </div>
-                      <span className="font-semibold text-slate-900 dark:text-white">{c.name}</span>
-                      <span className="text-[10px] text-slate-400 dark:text-slate-500">({c.count} txs)</span>
+                      <span className="font-semibold text-slate-900 dark:text-white truncate">{c.name}</span>
+                      <span className="text-[10px] text-slate-400 dark:text-slate-500 shrink-0">({c.count} txs)</span>
                     </div>
-                    <div className="text-right font-semibold text-slate-800 dark:text-slate-200">
+                    <div className="text-right font-semibold text-slate-800 dark:text-slate-200 shrink-0 whitespace-nowrap">
                       {formatMinorUnits(c.total_minor, currency)}{' '}
                       <span className="text-slate-400 dark:text-slate-500 font-normal">({c.share_percentage}%)</span>
                     </div>
@@ -220,12 +220,12 @@ export const AnalyticsView: React.FC = () => {
           ) : (
             <div className="divide-y divide-slate-100 dark:divide-slate-800">
               {spendingData.merchants.map((m: any, idx: number) => (
-                <div key={idx} className="py-2.5 flex items-center justify-between text-xs">
-                  <div>
-                    <span className="font-bold text-slate-900 dark:text-white">{m.merchant}</span>
-                    <span className="text-[10px] text-slate-400 dark:text-slate-500 ml-2">{m.count} payment(s)</span>
+                <div key={idx} className="py-2.5 flex items-center justify-between gap-3 text-xs">
+                  <div className="min-w-0 flex-1">
+                    <span className="font-bold text-slate-900 dark:text-white truncate block">{m.merchant}</span>
+                    <span className="text-[10px] text-slate-400 dark:text-slate-500">{m.count} payment(s)</span>
                   </div>
-                  <span className="font-bold text-slate-900 dark:text-white">
+                  <span className="font-bold font-mono tabular-nums text-slate-900 dark:text-white shrink-0 whitespace-nowrap">
                     {formatMinorUnits(m.total_minor, currency)}
                   </span>
                 </div>

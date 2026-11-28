@@ -264,7 +264,7 @@ const MainApp: React.FC = () => {
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans antialiased transition-colors relative selection:bg-emerald-500 selection:text-slate-950">
       {/* Ambient background glows for liquid glass aesthetic */}
-      <div className="pointer-events-none fixed inset-0 overflow-hidden z-0 opacity-40 dark:opacity-20" aria-hidden="true">
+      <div className="pointer-events-none fixed inset-0 overflow-hidden z-0 opacity-25 dark:opacity-15" aria-hidden="true">
         <div className="absolute -top-40 left-1/2 -translate-x-1/2 w-[650px] h-[350px] bg-gradient-to-tr from-emerald-500/25 via-teal-400/20 to-blue-500/15 rounded-full blur-3xl" />
         <div className="absolute top-1/3 -right-20 w-[450px] h-[300px] bg-gradient-to-br from-indigo-500/15 to-purple-500/15 rounded-full blur-3xl" />
       </div>
@@ -278,7 +278,7 @@ const MainApp: React.FC = () => {
       />
 
       {/* Main Content Area (extra bottom padding on mobile for floating dock) */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-5 sm:pt-6 pb-24 lg:pb-12 relative z-10">
+      <main className="app-content flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-5 sm:pt-6 pb-24 lg:pb-12 relative z-10">
         {activeTab === 'dashboard' && (
           <DashboardView
             data={dashboardData}

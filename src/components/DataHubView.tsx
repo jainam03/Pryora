@@ -185,12 +185,12 @@ export const DataHubView: React.FC<DataHubViewProps> = ({
   return (
     <div className="space-y-6 pb-12">
       {/* Top Bar */}
-      <div>
+      <div className="app-page-header">
         <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
           Data Hub & Portability
         </h2>
         <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-          Import Excel workbooks or bank CSV statements, export your records at any time, manage backups, or erase your account data.
+          Import statements, export a copy of your records, or manage your account data.
         </p>
       </div>
 

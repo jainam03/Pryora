@@ -11,6 +11,7 @@
 @layer base {
   :root {
     color-scheme: light dark;
+    font-synthesis: none;
   }
 
   html {
@@ -26,8 +27,36 @@
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
 
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  img, svg, video, canvas {
+    max-width: 100%;
+  }
+
   h1, h2, h3 {
     font-family: var(--font-display);
+  }
+
+  /* Restore pointer cursor on all interactive controls across desktop (Tailwind v4 defaults buttons to cursor: default) */
+  a[href],
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"]:not([aria-disabled="true"]),
+  summary,
+  select:not(:disabled),
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  input[type="range"]:not(:disabled),
+  input[type="file"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  select:disabled,
+  input:disabled {
+    cursor: not-allowed;
   }
 }
 
@@ -119,4 +148,225 @@
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+/* Landing page: subtle editorial glow & smooth entrance animations */
+.pryora-landing {
+  background-image:
+    radial-gradient(ellipse 80% 45% at 50% -10%, rgba(16, 185, 129, 0.12), transparent 60%),
+    radial-gradient(ellipse 50% 35% at 85% 15%, rgba(20, 184, 166, 0.08), transparent 55%);
+  overflow-x: clip;
+}
+
+.dark .pryora-landing {
+  background-image:
+    radial-gradient(ellipse 80% 45% at 50% -10%, rgba(16, 185, 129, 0.14), transparent 60%),
+    radial-gradient(ellipse 50% 35% at 85% 15%, rgba(20, 184, 166, 0.09), transparent 55%);
+}
+
+@keyframes landing-enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes tab-panel-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.animate-landing-enter {
+  animation: landing-enter 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-landing-enter-delayed {
+  animation: landing-enter 0.65s 0.1s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-tab-panel {
+  animation: tab-panel-enter 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-bar-grow {
+  transform-origin: left center;
+  animation: bar-grow 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.landing-preview {
+  min-width: 0;
+  box-shadow: 0 24px 70px -36px rgba(15, 23, 42, 0.35), 0 8px 24px -16px rgba(15, 23, 42, 0.18);
+  transition: box-shadow 0.25s ease, transform 0.25s ease;
+}
+
+.dark .landing-preview {
+  box-shadow: 0 28px 80px -36px rgba(0, 0, 0, 0.75), 0 8px 24px -16px rgba(0, 0, 0, 0.5);
+}
+
+.pryora-landing section {
+  scroll-margin-top: 5rem;
+}
+
+/* Custom sleek range slider for Goal Planner */
+.pryora-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 9999px;
+  background: rgba(148, 163, 184, 0.25);
+  outline: none;
+}
+
+.pryora-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #10b981;
+  border: 2px solid #020617;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.pryora-range::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+  box-shadow: 0 0 0 5px rgba(16, 185, 129, 0.35);
+}
+
+.pryora-range::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #10b981;
+  border: 2px solid #020617;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
+  cursor: pointer;
+}
+
+.app-content h1,
+.app-content h2,
+.app-content h3 {
+  text-wrap: balance;
+}
+
+.app-content [class*="bg-white/80"][class*="rounded-2xl"],
+.app-content [class*="bg-white/80"][class*="rounded-3xl"],
+.app-content [class*="bg-white/95"][class*="rounded-3xl"] {
+  min-width: 0;
+  border-radius: 1.125rem;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 8px 28px -24px rgba(15, 23, 42, .5);
+}
+
+.app-page-header {
+  padding-bottom: 1rem;
+  border-bottom: 1px solid rgba(148, 163, 184, .22);
+}
+
+.dark .app-page-header {
+  border-color: rgba(148, 163, 184, .14);
+}
+
+.app-page-header h2 {
+  font-size: clamp(1.2rem, 2vw, 1.55rem);
+  line-height: 1.2;
+  letter-spacing: -.035em;
+}
+
+.app-page-header p {
+  max-width: 48rem;
+  line-height: 1.55;
+}
+
+.app-page-header button {
+  min-height: 2.625rem;
+}
+
+.pryora-landing button,
+.app-content button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.app-content [class*="overflow-x-auto"] {
+  overscroll-behavior-inline: contain;
+  scrollbar-width: thin;
+}
+
+.app-content [role="dialog"],
+.fixed.inset-0 > [class*="max-w-"] {
+  max-height: calc(100dvh - 1.5rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Keep dense financial screens usable on narrow viewports. */
+#root, main, main > *, [role="dialog"] {
+  min-width: 0;
+}
+
+input, select, textarea, button {
+  max-width: 100%;
+}
+
+@media (max-width: 767px) {
+  .app-page-header {
+    align-items: stretch;
+    gap: .85rem;
+  }
+
+  .app-page-header > button,
+  .app-page-header > div:last-child:not([class*="bg-slate-"]) > button {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .app-content [class~="p-6"] {
+    padding: 1rem;
+  }
+
+  .app-content [class~="p-5"] {
+    padding: .95rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .app-content .grid.grid-cols-2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .app-content [class*="text-2xl"],
+  .app-content [class*="text-3xl"] {
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-landing-enter,
+  .animate-landing-enter-delayed,
+  .animate-tab-panel,
+  .animate-bar-grow {
+    animation: none;
+  }
 }

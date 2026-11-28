@@ -176,13 +176,13 @@ const DailyExpenseSparklineCard: React.FC<DailyExpenseSparklineCardProps> = ({
               </span>
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Mon – Sun daily expenditure tracking & spending velocity
+                Daily spending this week
             </p>
           </div>
         </div>
 
         {/* Highlight Metrics — uniform height & baseline alignment */}
-        <div className="grid grid-cols-3 sm:flex sm:items-stretch gap-2.5 flex-wrap shrink-0">
+        <div className="grid grid-cols-2 sm:flex sm:items-stretch gap-2.5 flex-wrap shrink-0">
           {/* Week Total */}
           <div className="min-w-0 sm:min-w-[112px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/60 flex flex-col justify-center">
             <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400 leading-tight truncate">
@@ -204,7 +204,7 @@ const DailyExpenseSparklineCard: React.FC<DailyExpenseSparklineCardProps> = ({
           </div>
 
           {/* Peak Day */}
-          <div className="min-w-0 sm:min-w-[112px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/60 flex flex-col justify-center">
+          <div className="col-span-2 sm:col-span-1 min-w-0 sm:min-w-[112px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/60 flex flex-col justify-center">
             <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400 leading-tight truncate">
               Peak day
             </div>
@@ -624,7 +624,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               className="h-9 px-3.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
             >
               <Plus className="w-3.5 h-3.5 shrink-0" />
-              <span>Detailed Entry / Split</span>
+              <span>More options</span>
             </button>
           </div>
         </div>
@@ -782,7 +782,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 className="w-full sm:w-auto h-10 bg-rose-600 hover:bg-rose-500 active:scale-[0.99] text-white font-bold text-xs px-5 rounded-xl inline-flex items-center justify-center gap-1.5 transition-all shadow-sm shadow-rose-600/20 disabled:opacity-50 whitespace-nowrap shrink-0"
               >
                 <Plus className="w-4 h-4 shrink-0" />
-                <span>{isLogging ? 'Logging Expense...' : 'Log Expense Now'}</span>
+                <span>{isLogging ? 'Logging…' : 'Log expense'}</span>
               </button>
             </div>
           </div>

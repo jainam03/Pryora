@@ -165,11 +165,11 @@ export const GoalsView: React.FC<GoalsViewProps> = ({ onDataChanged }) => {
   return (
     <div className="space-y-6 pb-12">
       {/* Top Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="app-page-header flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">Financial Goals & Milestones</h2>
           <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-            Sovereign targets for emergency reserves, major purchases, and long-term security.
+            Set a target, record contributions, and track your progress.
           </p>
         </div>
 

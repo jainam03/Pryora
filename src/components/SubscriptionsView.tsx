@@ -186,11 +186,11 @@ export const SubscriptionsView: React.FC<SubscriptionsViewProps> = ({
   return (
     <div className="space-y-6 pb-12">
       {/* Top Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="app-page-header flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">Subscriptions & Recurring Commitments</h2>
           <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-            Track fixed commitments, monthly equivalents, and auto-advance payment calendars.
+            Keep recurring bills and upcoming payments in view.
           </p>
         </div>
 
@@ -317,7 +317,7 @@ export const SubscriptionsView: React.FC<SubscriptionsViewProps> = ({
                 )}
               </div>
 
-              <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+              <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300">
                   <Calendar className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500" />
                   <span>Next: <strong className="text-slate-900 dark:text-white">{rule.next_expected_date}</strong></span>
