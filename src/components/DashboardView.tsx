@@ -553,23 +553,33 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       return;
     }
 
-    if (!defaultAccountId) {
-      setQuickError('Please select a payment account.');
-      return;
-    }
-
     setIsLogging(true);
     setQuickError(null);
     setQuickFeedback(null);
 
     try {
+      let targetAccountId = defaultAccountId;
+      if (!targetAccountId) {
+        const accRes = await apiRequest<{ account: Account }>('/api/accounts', {
+          method: 'POST',
+          body: JSON.stringify({
+            name: 'Cash Wallet',
+            type: 'cash',
+            currency,
+            initialBalance: 0,
+          }),
+        });
+        targetAccountId = accRes.account.id;
+        setQuickAccount(targetAccountId);
+      }
+
       await apiRequest('/api/transactions', {
         method: 'POST',
         body: JSON.stringify({
           type: 'expense',
           amount: amtNum,
           merchant: quickMerchant.trim(),
-          accountId: defaultAccountId,
+          accountId: targetAccountId,
           categoryId: quickCategory || null,
           date: quickDate || todayStr,
         }),

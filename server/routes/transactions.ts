@@ -540,10 +540,22 @@ transactionsRouter.put('/:id', requireAuth, (req: AuthenticatedRequest, res) => 
       return;
     }
 
-    const ownedCategoryIds = getOwnedCategoryIds(userId);
+    const ownedCategories = query<{ id: string; name: string; type: string }>(
+      'SELECT id, name, type FROM categories WHERE user_id = ?',
+      [userId]
+    );
+    const ownedCategoryIds = new Set(ownedCategories.map(c => c.id));
+    let resolvedCategoryId: string | null | undefined = categoryId;
     if (categoryId && !ownedCategoryIds.has(categoryId)) {
-      res.status(403).json({ error: 'Selected category was not found in your workspace.' });
-      return;
+      const byName = ownedCategories.find(
+        c => c.name.toLowerCase() === String(categoryId).trim().toLowerCase()
+      );
+      if (byName) {
+        resolvedCategoryId = byName.id;
+      } else {
+        res.status(403).json({ error: 'Selected category was not found in your workspace.' });
+        return;
+      }
     }
 
     const isSplit = Array.isArray(splits) && splits.length > 1;
@@ -634,7 +646,7 @@ transactionsRouter.put('/:id', requireAuth, (req: AuthenticatedRequest, res) => 
         [
           newAccountId,
           newToAccountId || null,
-          isSplit ? null : categoryId !== undefined ? categoryId || null : oldTx.category_id,
+          isSplit ? null : resolvedCategoryId !== undefined ? resolvedCategoryId || null : oldTx.category_id,
           newType,
           newAmountMinor,
           typeof merchant === 'string' && merchant.trim() ? merchant.trim().slice(0, 160) : oldTx.merchant,
