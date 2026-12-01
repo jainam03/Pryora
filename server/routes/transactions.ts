@@ -320,10 +320,22 @@ transactionsRouter.post('/', requireAuth, (req: AuthenticatedRequest, res) => {
     }
 
     // Ownership checks for categories & splits
-    const ownedCategoryIds = getOwnedCategoryIds(userId);
-    if (categoryId && !ownedCategoryIds.has(categoryId)) {
-      res.status(403).json({ error: 'Selected category was not found in your workspace.' });
-      return;
+    const ownedCategories = query<{ id: string; name: string; type: string }>(
+      'SELECT id, name, type FROM categories WHERE user_id = ?',
+      [userId]
+    );
+    const ownedCategoryIds = new Set(ownedCategories.map(c => c.id));
+    let resolvedCategoryId = categoryId || null;
+    if (resolvedCategoryId && !ownedCategoryIds.has(resolvedCategoryId)) {
+      const byName = ownedCategories.find(
+        c => c.name.toLowerCase() === String(resolvedCategoryId).trim().toLowerCase()
+      );
+      if (byName) {
+        resolvedCategoryId = byName.id;
+      } else {
+        res.status(403).json({ error: 'Selected category was not found in your workspace.' });
+        return;
+      }
     }
 
     const isSplit = Array.isArray(splits) && splits.length > 1;
@@ -404,7 +416,7 @@ transactionsRouter.post('/', requireAuth, (req: AuthenticatedRequest, res) => {
           userId,
           accountId,
           txType === 'transfer' ? toAccountId : null,
-          isSplit ? null : categoryId || null,
+          isSplit ? null : resolvedCategoryId,
           txType,
           amountMinor,
           currency,
