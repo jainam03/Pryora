@@ -6,6 +6,7 @@
  * - api/index.ts (Vercel serverless function entry point)
  */
 
+import 'dotenv/config';
 import express, { Express } from 'express';
 import { initDatabase, checkDbHealth } from './db/database.js';
 import { ensureDemoWorkspace } from './db/seedDemo.js';

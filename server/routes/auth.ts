@@ -10,8 +10,6 @@
  */
 
 import crypto from 'crypto';
-import fs from 'fs';
-import path from 'path';
 import { Router } from 'express';
 import {
   hashPassword,
@@ -43,22 +41,8 @@ const ALLOWED_DATE_FORMATS = new Set(['DD/MM/YYYY', 'MM/DD/YYYY', 'YYYY-MM-DD'])
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 function loadFirebaseProjectId(): string {
-  if (process.env.FIREBASE_PROJECT_ID) {
-    return process.env.FIREBASE_PROJECT_ID.trim();
-  }
-  try {
-    const cfgPath = path.join(process.cwd(), 'firebase-applet-config.json');
-    if (fs.existsSync(cfgPath)) {
-      const parsed = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
-      if (typeof parsed.projectId === 'string') return parsed.projectId.trim();
-    }
-  } catch {
-    // Fallback empty
-  }
-  return '';
+  return (process.env.FIREBASE_PROJECT_ID || process.env.VITE_FIREBASE_PROJECT_ID || '').trim();
 }
-
-const FIREBASE_PROJECT_ID = loadFirebaseProjectId();
 
 // Rate limiters (relaxed slightly in test env unless overridden)
 const isTestEnv = process.env.NODE_ENV === 'test';
@@ -309,14 +293,41 @@ authRouter.post('/firebase-login', authAttemptLimiter, async (req, res) => {
       return;
     }
 
-    if (!FIREBASE_PROJECT_ID) {
+    // Reject malformed or unsigned tokens (e.g. alg: none) immediately with 401
+    const tokenParts = idToken.split('.');
+    if (tokenParts.length !== 3) {
+      res.status(401).json({
+        error: 'Could not verify your Google Sign-In session. Please sign in again.',
+        code: 'INVALID_FIREBASE_TOKEN',
+      });
+      return;
+    }
+    try {
+      const header = JSON.parse(Buffer.from(tokenParts[0], 'base64url').toString('utf8'));
+      if (header?.alg !== 'RS256' || !header?.kid) {
+        res.status(401).json({
+          error: 'Could not verify your Google Sign-In session. Please sign in again.',
+          code: 'INVALID_FIREBASE_TOKEN',
+        });
+        return;
+      }
+    } catch {
+      res.status(401).json({
+        error: 'Could not verify your Google Sign-In session. Please sign in again.',
+        code: 'INVALID_FIREBASE_TOKEN',
+      });
+      return;
+    }
+
+    const firebaseProjectId = loadFirebaseProjectId();
+    if (!firebaseProjectId) {
       res.status(503).json({ error: 'Google Sign-In is not configured on this server.' });
       return;
     }
 
     let claims;
     try {
-      claims = await verifyFirebaseIdToken(idToken, FIREBASE_PROJECT_ID);
+      claims = await verifyFirebaseIdToken(idToken, firebaseProjectId);
     } catch (verifyErr: any) {
       console.warn('Rejected unverified Firebase login attempt:', verifyErr?.message);
       res.status(401).json({

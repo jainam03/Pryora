@@ -1,6 +1,6 @@
 # PRYORA — Personal Finance OS
 
-**PRYORA** is an intuitive, all-in-one personal finance operating system designed to give you complete visibility, control, and clarity over your financial health. Built with modern web technologies, PRYORA handles everything from multi-account tracking and budget envelopes to smart receipt parsing, subscription monitoring, and savings goals.
+**PRYORA** is an all-in-one personal finance application for tracking accounts, spending, budgets, subscriptions, and savings goals.
 
 ---
 
@@ -14,7 +14,7 @@
 ### 2. 💳 Smart Transaction Engine & Search
 - **Instant Search & Filters:** Real-time filtering by merchant name, category, accounts, tags, or custom transaction notes.
 - **Receipt Attachment & Viewer:** View attached receipts directly with an accessible full-preview modal (`ReceiptViewerModal`).
-- **AI Receipt Parsing:** Server-side AI intelligence powered by Google Gemini to extract merchant, date, total, tax, and line items automatically.
+- **Smart Categorization:** Local merchant rules categorize transactions, with optional server-side Gemini fallback for uncertain matches.
 - **Inline & Modal Editing:** Seamless creation, editing, and categorizing of single or split transactions.
 
 ### 3. 🏦 Multi-Account Portfolio
@@ -51,8 +51,8 @@
 
 - **Frontend:** [React 19](https://react.dev/), [TypeScript](https://www.typescriptlang.org/), [Tailwind CSS v4](https://tailwindcss.com/), [Lucide React](https://lucide.dev/), [Motion](https://motion.dev/)
 - **Backend / API:** [Node.js](https://nodejs.org/) & [Express](https://expressjs.com/), [TypeScript (tsx)](https://github.com/privatenumber/tsx), [esbuild](https://esbuild.github.io/)
-- **Database & Storage:** In-memory / persistent SQLite via `sql.js`, [Firebase Authentication & Firestore](https://firebase.google.com/)
-- **AI Intelligence:** [@google/genai SDK](https://github.com/google-gemini/generative-ai-js) for intelligent document & receipt extraction
+- **Database & Storage:** SQLite via `sql.js`; Firebase Authentication and Firestore are used for optional Google sign-in profile sync
+- **AI Assistance:** [@google/genai SDK](https://github.com/google-gemini/generative-ai-js) for optional merchant-category suggestions
 - **Bundler & Tooling:** [Vite 6](https://vitejs.dev/)
 
 ---
@@ -78,7 +78,7 @@ cp .env.example .env
 
 | Variable | Description |
 |---|---|
-| `GEMINI_API_KEY` | *(Optional)* Google Gemini API key for automated receipt OCR parsing |
+| `GEMINI_API_KEY` | *(Optional)* Google Gemini API key for merchant-category suggestions |
 | `PORT` | Local server port (defaults to `3000`) |
 
 ### 3. Run Development Server
@@ -107,9 +107,9 @@ Open [http://localhost:3000](http://localhost:3000) in your browser to start usi
 ```
 ├── data/                 # Local data storage & database migrations
 ├── public/               # Static assets & icons
-├── server/               # Express backend controllers, routes, and DB layers
+├── server/               # Express backend controllers, routes, and DB layer
 │   ├── routes/           # API routes (accounts, transactions, analytics, budgets)
-│   └── services/         # Gemini receipt parser, SQLite & Firestore sync
+│   └── services/         # Optional Gemini category suggestions
 ├── src/                  # React client application
 │   ├── components/       # Views (Dashboard, Accounts, Budgets, Analytics, Goals)
 │   │   └── common/       # UI elements (Modals, Dialogs, Charts, Cards)
@@ -119,9 +119,23 @@ Open [http://localhost:3000](http://localhost:3000) in your browser to start usi
 │   ├── App.tsx           # Main application state and view router
 │   └── index.css         # Tailwind CSS styling and theme tokens
 ├── server.ts             # Express server entry point with Vite middleware
-├── metadata.json         # AI Studio Applet configuration
 └── vite.config.ts        # Vite configuration
 ```
+
+---
+
+## Vercel Deployment
+
+Vercel installs with `npm ci` from `package-lock.json`, builds the Vite client into `dist`, and serves the backend through `api/index.ts`.
+
+Configure these Vercel environment variables as needed:
+
+- `VITE_FIREBASE_*` and `FIREBASE_PROJECT_ID` for Google sign-in and Firebase profile sync.
+- `GEMINI_API_KEY` for optional Gemini merchant-category fallback.
+- `APP_URL` for the deployed public origin used by CORS and feedback links.
+- `RESEND_API_KEY` and feedback recipient/sender settings for email delivery.
+
+**Important:** the current financial database is SQLite stored under `/tmp` on Vercel. That storage is temporary and isolated to a function instance, so it is not safe for durable user accounts or financial records. Connect a persistent database before relying on production data; a deployment build alone cannot provide this.
 
 ---
 

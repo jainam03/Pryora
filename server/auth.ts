@@ -75,6 +75,7 @@ function getSessionSecret(): string {
   return (
     process.env.SESSION_SECRET ||
     process.env.FIREBASE_PROJECT_ID ||
+    process.env.VITE_FIREBASE_PROJECT_ID ||
     'pryora-ephemeral-session-secret'
   );
 }

@@ -58,6 +58,8 @@ export function apiCors(req: Request, res: Response, next: NextFunction): void {
       parsed.host === host ||
       parsed.hostname === 'localhost' ||
       parsed.hostname === '127.0.0.1' ||
+      (process.env.VERCEL_URL && parsed.host === process.env.VERCEL_URL) ||
+      (process.env.VERCEL_PROJECT_PRODUCTION_URL && parsed.host === process.env.VERCEL_PROJECT_PRODUCTION_URL) ||
       allowedExtra.includes(origin) ||
       (process.env.APP_URL && origin === process.env.APP_URL)
     ) {

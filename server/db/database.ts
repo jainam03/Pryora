@@ -11,13 +11,22 @@
  * - JSON and binary backup/restore
  */
 
+import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
-import initSqlJs, { Database as SqlJsDatabase } from 'sql.js';
+import initSqlJs, { Database as SqlJsDatabase, SqlJsStatic } from 'sql.js';
 
+export type PersistenceMode = 'disk-atomic' | 'tmp-ephemeral' | 'remote-kv' | 'remote-blob';
+
+let sqlStatic: SqlJsStatic | null = null;
 let dbInstance: SqlJsDatabase | null = null;
 let initPromise: Promise<SqlJsDatabase> | null = null;
 let inTransaction = false;
+let dbDirty = false;
+let lastSyncedHash = '';
+let lastRemoteSyncAt = 0;
+let warnedEphemeral = false;
+
 const isVercel = Boolean(process.env.VERCEL);
 const SOURCE_DB_FILE = path.join(process.cwd(), 'data', 'pryora.db');
 const DATA_DIR = process.env.PRYORA_DATA_DIR
@@ -26,6 +35,188 @@ const DATA_DIR = process.env.PRYORA_DATA_DIR
     ? path.join('/tmp', 'pryora-data')
     : path.join(process.cwd(), 'data');
 const DB_FILE = path.join(DATA_DIR, 'pryora.db');
+
+const KV_DB_KEY = 'pryora:sqlite:db:v1';
+const KV_HASH_KEY = 'pryora:sqlite:db:v1:hash';
+const BLOB_PATHNAME = 'pryora/pryora.db';
+
+function getKvConfig(): { url: string; token: string } | null {
+  const url = (process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || '').trim();
+  const token = (process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || '').trim();
+  if (url && token) return { url: url.replace(/\/+$/, ''), token };
+  return null;
+}
+
+function getBlobToken(): string | null {
+  const token = (process.env.BLOB_READ_WRITE_TOKEN || '').trim();
+  return token || null;
+}
+
+export function getPersistenceMode(): PersistenceMode {
+  if (getKvConfig()) return 'remote-kv';
+  if (getBlobToken()) return 'remote-blob';
+  return isVercel ? 'tmp-ephemeral' : 'disk-atomic';
+}
+
+function sha256Hex(buf: Uint8Array | Buffer): string {
+  return crypto.createHash('sha256').update(buf).digest('hex');
+}
+
+async function kvCommand<T = unknown>(args: string[]): Promise<T | null> {
+  const kv = getKvConfig();
+  if (!kv) return null;
+  const resp = await fetch(kv.url, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${kv.token}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(args),
+  });
+  if (!resp.ok) {
+    throw new Error(`KV REST error (${resp.status})`);
+  }
+  const data = (await resp.json()) as { result?: T };
+  return data.result ?? null;
+}
+
+async function loadRemoteDbBytes(): Promise<{ bytes: Buffer; hash: string } | null> {
+  const mode = getPersistenceMode();
+  if (mode === 'remote-kv') {
+    const b64 = await kvCommand<string>(['GET', KV_DB_KEY]);
+    if (!b64 || typeof b64 !== 'string') return null;
+    const bytes = Buffer.from(b64, 'base64');
+    return { bytes, hash: sha256Hex(bytes) };
+  }
+
+  if (mode === 'remote-blob') {
+    const token = getBlobToken();
+    if (!token) return null;
+    const listResp = await fetch(
+      `https://blob.vercel-storage.com?prefix=${encodeURIComponent(BLOB_PATHNAME)}`,
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
+    if (!listResp.ok) return null;
+    const listData = (await listResp.json()) as { blobs?: Array<{ pathname: string; url: string }> };
+    const match = listData.blobs?.find(b => b.pathname === BLOB_PATHNAME) || listData.blobs?.[0];
+    if (!match?.url) return null;
+    const fileResp = await fetch(match.url, { cache: 'no-store' });
+    if (!fileResp.ok) return null;
+    const bytes = Buffer.from(await fileResp.arrayBuffer());
+    return { bytes, hash: sha256Hex(bytes) };
+  }
+
+  return null;
+}
+
+async function saveRemoteDbBytes(bytes: Buffer, hash: string): Promise<void> {
+  const mode = getPersistenceMode();
+  if (mode === 'remote-kv') {
+    const b64 = bytes.toString('base64');
+    await kvCommand(['SET', KV_DB_KEY, b64]);
+    await kvCommand(['SET', KV_HASH_KEY, hash]);
+    return;
+  }
+
+  if (mode === 'remote-blob') {
+    const token = getBlobToken();
+    if (!token) return;
+    const resp = await fetch(`https://blob.vercel-storage.com/${BLOB_PATHNAME}`, {
+      method: 'PUT',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'x-api-version': '7',
+        'x-content-type': 'application/octet-stream',
+        'x-add-random-suffix': '0',
+        'x-allow-overwrite': '1',
+      },
+      body: new Uint8Array(bytes),
+    });
+    if (!resp.ok) {
+      throw new Error(`Vercel Blob upload error (${resp.status})`);
+    }
+  }
+}
+
+/**
+ * On serverless platforms (e.g. Vercel), refreshes the in-memory SQLite instance
+ * from remote persistent storage if another instance has written newer data.
+ */
+export async function syncRemoteDbIfStale(): Promise<void> {
+  const mode = getPersistenceMode();
+  if (mode !== 'remote-kv' && mode !== 'remote-blob') return;
+  if (!dbInstance || !sqlStatic || dbDirty) return;
+
+  const now = Date.now();
+  if (now - lastRemoteSyncAt < 1500) return;
+  lastRemoteSyncAt = now;
+
+  try {
+    if (mode === 'remote-kv') {
+      const remoteHash = await kvCommand<string>(['GET', KV_HASH_KEY]);
+      if (!remoteHash || remoteHash === lastSyncedHash) return;
+    }
+
+    const remote = await loadRemoteDbBytes();
+    if (!remote || remote.hash === lastSyncedHash) return;
+
+    const nextDb = new sqlStatic.Database(remote.bytes);
+    nextDb.run('PRAGMA foreign_keys = ON;');
+    nextDb.run('PRAGMA journal_mode = MEMORY;');
+    runMigrations(nextDb);
+
+    dbInstance.close();
+    dbInstance = nextDb;
+    lastSyncedHash = remote.hash;
+    writeLocalDbFile(remote.bytes);
+  } catch (err) {
+    console.warn('Could not sync remote SQLite snapshot:', err);
+  }
+}
+
+/**
+ * Flushes pending SQLite mutations to remote persistent storage before
+ * a serverless function invocation completes.
+ */
+export async function flushRemoteDb(): Promise<void> {
+  const mode = getPersistenceMode();
+  if ((mode !== 'remote-kv' && mode !== 'remote-blob') || !dbInstance || !dbDirty) {
+    return;
+  }
+
+  try {
+    const bytes = Buffer.from(dbInstance.export());
+    const hash = sha256Hex(bytes);
+    if (hash === lastSyncedHash) {
+      dbDirty = false;
+      return;
+    }
+    await saveRemoteDbBytes(bytes, hash);
+    lastSyncedHash = hash;
+    lastRemoteSyncAt = Date.now();
+    dbDirty = false;
+  } catch (err) {
+    console.error('Failed to flush SQLite database to remote storage:', err);
+  }
+}
+
+function writeLocalDbFile(bytes: Uint8Array | Buffer): void {
+  const tmpFile = `${DB_FILE}.${process.pid}.${Date.now()}.tmp`;
+  try {
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+    }
+    fs.writeFileSync(tmpFile, bytes);
+    fs.renameSync(tmpFile, DB_FILE);
+  } catch (err) {
+    console.error('Failed to persist database atomically to disk:', err);
+    try {
+      if (fs.existsSync(tmpFile)) fs.unlinkSync(tmpFile);
+    } catch {
+      // Ignore cleanup error
+    }
+  }
+}
 
 export async function initDatabase(): Promise<SqlJsDatabase> {
   if (dbInstance) return dbInstance;
@@ -38,6 +229,16 @@ export async function initDatabase(): Promise<SqlJsDatabase> {
       } catch (e) {
         console.warn('Could not create data directory, falling back to memory/tmp:', e);
       }
+    }
+
+    const mode = getPersistenceMode();
+    if (mode === 'tmp-ephemeral' && !warnedEphemeral) {
+      warnedEphemeral = true;
+      console.warn(
+        'PRYORA: Running on Vercel with ephemeral /tmp SQLite storage. ' +
+          'Set KV_REST_API_URL + KV_REST_API_TOKEN (Upstash/Vercel KV) or BLOB_READ_WRITE_TOKEN (Vercel Blob) ' +
+          'for persistent cross-instance storage.'
+      );
     }
 
     // If in Vercel environment and seed DB exists, copy into /tmp
@@ -59,24 +260,42 @@ export async function initDatabase(): Promise<SqlJsDatabase> {
         return file;
       },
     });
+    sqlStatic = SQL;
 
-    if (fs.existsSync(DB_FILE)) {
+    let loadedFromRemote = false;
+    if (mode === 'remote-kv' || mode === 'remote-blob') {
       try {
-        const fileBuffer = fs.readFileSync(DB_FILE);
-        dbInstance = new SQL.Database(fileBuffer);
+        const remote = await loadRemoteDbBytes();
+        if (remote) {
+          dbInstance = new SQL.Database(remote.bytes);
+          lastSyncedHash = remote.hash;
+          lastRemoteSyncAt = Date.now();
+          loadedFromRemote = true;
+        }
       } catch (err) {
-        console.error('Failed to load existing database file, creating fresh:', err);
+        console.warn('Failed to load remote SQLite snapshot, falling back to local/seed:', err);
+      }
+    }
+
+    if (!loadedFromRemote) {
+      if (fs.existsSync(DB_FILE)) {
+        try {
+          const fileBuffer = fs.readFileSync(DB_FILE);
+          dbInstance = new SQL.Database(fileBuffer);
+        } catch (err) {
+          console.error('Failed to load existing database file, creating fresh:', err);
+          dbInstance = new SQL.Database();
+        }
+      } else if (fs.existsSync(SOURCE_DB_FILE)) {
+        try {
+          const fileBuffer = fs.readFileSync(SOURCE_DB_FILE);
+          dbInstance = new SQL.Database(fileBuffer);
+        } catch {
+          dbInstance = new SQL.Database();
+        }
+      } else {
         dbInstance = new SQL.Database();
       }
-    } else if (fs.existsSync(SOURCE_DB_FILE)) {
-      try {
-        const fileBuffer = fs.readFileSync(SOURCE_DB_FILE);
-        dbInstance = new SQL.Database(fileBuffer);
-      } catch {
-        dbInstance = new SQL.Database();
-      }
-    } else {
-      dbInstance = new SQL.Database();
     }
 
     // Enforce foreign key constraints
@@ -86,8 +305,13 @@ export async function initDatabase(): Promise<SqlJsDatabase> {
     // Run migrations
     runMigrations(dbInstance);
 
-    // Save initialized DB atomically
+    // Save initialized DB atomically and sync to remote if not already loaded from remote
     persistDb();
+    if (!loadedFromRemote && (mode === 'remote-kv' || mode === 'remote-blob')) {
+      await flushRemoteDb();
+    } else {
+      dbDirty = false;
+    }
 
     return dbInstance;
   })();
@@ -113,29 +337,17 @@ export function getDb(): SqlJsDatabase {
  */
 export function persistDb(): void {
   if (!dbInstance || inTransaction) return;
-  const tmpFile = `${DB_FILE}.${process.pid}.${Date.now()}.tmp`;
-  try {
-    if (!fs.existsSync(DATA_DIR)) {
-      fs.mkdirSync(DATA_DIR, { recursive: true });
-    }
-    const data = dbInstance.export();
-    fs.writeFileSync(tmpFile, Buffer.from(data));
-    fs.renameSync(tmpFile, DB_FILE);
-  } catch (err) {
-    console.error('Failed to persist database atomically to disk:', err);
-    try {
-      if (fs.existsSync(tmpFile)) fs.unlinkSync(tmpFile);
-    } catch {
-      // Ignore cleanup error
-    }
-  }
+  const data = dbInstance.export();
+  writeLocalDbFile(Buffer.from(data));
+  dbDirty = true;
 }
 
 export function checkDbHealth(): {
   ok: boolean;
-  persistenceMode: 'disk-atomic' | 'tmp-ephemeral';
+  persistenceMode: PersistenceMode;
   fileExists: boolean;
 } {
+  const mode = getPersistenceMode();
   try {
     const db = getDb();
     const stmt = db.prepare('SELECT 1 as ok');
@@ -146,13 +358,13 @@ export function checkDbHealth(): {
     }
     return {
       ok: true,
-      persistenceMode: isVercel ? 'tmp-ephemeral' : 'disk-atomic',
+      persistenceMode: mode,
       fileExists: fs.existsSync(DB_FILE),
     };
   } catch {
     return {
       ok: false,
-      persistenceMode: isVercel ? 'tmp-ephemeral' : 'disk-atomic',
+      persistenceMode: mode,
       fileExists: fs.existsSync(DB_FILE),
     };
   }

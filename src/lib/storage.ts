@@ -3,7 +3,7 @@
  * 
  * Provides fail-safe storage access compatible with:
  * - Normal desktop & mobile browsers
- * - Sandboxed iframes (e.g. AI Studio preview, embed sandboxes)
+ * - Sandboxed browser embeds
  * - Environments where localStorage is disabled or throws SecurityError
  */
 

@@ -78,6 +78,15 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
   const [merchant, setMerchant] = useState<string>('');
   const [accountId, setAccountId] = useState<string>('');
   const [toAccountId, setToAccountId] = useState<string>('');
+  const [localAccounts, setLocalAccounts] = useState<Account[]>(accounts);
+  const [showQuickAddAccount, setShowQuickAddAccount] = useState<boolean>(false);
+  const [quickAccName, setQuickAccName] = useState<string>('');
+  const [quickAccType, setQuickAccType] = useState<string>('checking');
+  const [creatingAccount, setCreatingAccount] = useState<boolean>(false);
+
+  useEffect(() => {
+    setLocalAccounts(accounts);
+  }, [accounts]);
   const [categoryId, setCategoryId] = useState<string>('');
   const [date, setDate] = useState<string>(new Date().toISOString().slice(0, 10));
   const [notes, setNotes] = useState<string>('');
@@ -172,7 +181,37 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
       triggerAiCategorization(merchant.trim());
     }, 550);
 
-    return () => clearTimeout(timer);
+    const handleQuickCreateAccount = async () => {
+    const trimmed = quickAccName.trim();
+    if (!trimmed) {
+      setError('Please enter a name for your account (e.g. HDFC Bank, Cash, or UPI).');
+      return;
+    }
+    setCreatingAccount(true);
+    setError(null);
+    try {
+      const res = await apiRequest<{ account: Account }>('/api/accounts', {
+        method: 'POST',
+        body: JSON.stringify({
+          name: trimmed,
+          type: quickAccType,
+          currency: user?.currency || 'INR',
+          initialBalance: 0,
+        }),
+      });
+      const created = res.account;
+      setLocalAccounts(prev => [...prev, created]);
+      setAccountId(created.id);
+      setQuickAccName('');
+      setShowQuickAddAccount(false);
+    } catch (err: any) {
+      setError(err?.message || 'Could not create account. Please try again.');
+    } finally {
+      setCreatingAccount(false);
+    }
+  };
+
+  return () => clearTimeout(timer);
   }, [merchant, type, isSplit, activeTx]);
 
   // Initialize form state
@@ -298,7 +337,11 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
     }
 
     if (!accountId) {
-      setError('Please select an account.');
+      setError(
+        localAccounts.length === 0
+          ? 'Please add an account first (e.g. Bank, UPI, or Cash) so PRYORA knows where this money came from.'
+          : 'Please select an account.'
+      );
       return;
     }
 
@@ -359,6 +402,36 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
       setError(err.message || 'Failed to save transaction. Your database is safe.');
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  const handleQuickCreateAccount = async () => {
+    const trimmed = quickAccName.trim();
+    if (!trimmed) {
+      setError('Please enter a name for your account (e.g. HDFC Bank, Cash, or UPI).');
+      return;
+    }
+    setCreatingAccount(true);
+    setError(null);
+    try {
+      const res = await apiRequest<{ account: Account }>('/api/accounts', {
+        method: 'POST',
+        body: JSON.stringify({
+          name: trimmed,
+          type: quickAccType,
+          currency: user?.currency || 'INR',
+          initialBalance: 0,
+        }),
+      });
+      const created = res.account;
+      setLocalAccounts(prev => [...prev, created]);
+      setAccountId(created.id);
+      setQuickAccName('');
+      setShowQuickAddAccount(false);
+    } catch (err: any) {
+      setError(err?.message || 'Could not create account. Please try again.');
+    } finally {
+      setCreatingAccount(false);
     }
   };
 
@@ -517,20 +590,72 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
           {/* Account Selection */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-                {type === 'transfer' ? 'From Account' : 'Account'}
-              </label>
-              <select
-                value={accountId}
-                onChange={e => setAccountId(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/80 text-sm font-medium text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
-              >
-                {accounts.map(acc => (
-                  <option key={acc.id} value={acc.id}>
-                    {acc.name} ({acc.type.replace('_', ' ')})
-                  </option>
-                ))}
-              </select>
+              <div className="flex items-center justify-between mb-1">
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
+                  {type === 'transfer' ? 'From Account' : 'Account'}
+                </label>
+                {localAccounts.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setShowQuickAddAccount(v => !v)}
+                    className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 hover:underline inline-flex items-center gap-0.5"
+                  >
+                    <Plus className="w-3 h-3" />
+                    {showQuickAddAccount ? 'Cancel' : 'New Account'}
+                  </button>
+                )}
+              </div>
+
+              {localAccounts.length === 0 || showQuickAddAccount ? (
+                <div className="p-3 rounded-2xl border border-emerald-500/30 bg-emerald-500/5 dark:bg-emerald-500/10 space-y-2.5">
+                  <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                    {localAccounts.length === 0
+                      ? 'Add an account (Bank, UPI, Cash, or Card) to track where this money came from or went.'
+                      : 'Create a new account without leaving this form:'}
+                  </p>
+                  <input
+                    type="text"
+                    placeholder="e.g. HDFC Bank, Cash, Paytm UPI"
+                    value={quickAccName}
+                    onChange={e => setQuickAccName(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
+                  />
+                  <div className="flex items-center gap-2">
+                    <select
+                      value={quickAccType}
+                      onChange={e => setQuickAccType(e.target.value)}
+                      className="flex-1 px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
+                    >
+                      <option value="checking">Bank / Checking</option>
+                      <option value="savings">Savings</option>
+                      <option value="wallet">UPI / Wallet</option>
+                      <option value="cash">Cash</option>
+                      <option value="credit_card">Credit Card</option>
+                    </select>
+                    <button
+                      type="button"
+                      onClick={handleQuickCreateAccount}
+                      disabled={creatingAccount}
+                      className="px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs inline-flex items-center gap-1 disabled:opacity-50"
+                    >
+                      {creatingAccount ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />}
+                      Add
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <select
+                  value={accountId}
+                  onChange={e => setAccountId(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/80 text-sm font-medium text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
+                >
+                  {localAccounts.map(acc => (
+                    <option key={acc.id} value={acc.id}>
+                      {acc.name} ({acc.type.replace('_', ' ')})
+                    </option>
+                  ))}
+                </select>
+              )}
             </div>
 
             {type === 'transfer' ? (
@@ -542,7 +667,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                   className="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/80 text-sm font-medium text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
                 >
                   <option value="">Select Destination Account</option>
-                  {accounts
+                  {localAccounts
                     .filter(a => a.id !== accountId)
                     .map(acc => (
                       <option key={acc.id} value={acc.id}>

@@ -51,6 +51,7 @@ export async function createOrUpdateUserProfile(user: {
 }
 
 export async function deleteUserProfileDoc(uid: string): Promise<void> {
+  if (!isFirebaseConfigured || !db) return;
   try {
     await deleteDoc(doc(db, 'users', uid));
   } catch {

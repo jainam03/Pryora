@@ -29,10 +29,9 @@ coverage/
 .env.local
 !.env.example
 
-# Firebase & Applet Local Configs
+# Local Firebase project configuration and platform exports
 firebase-applet-config.json
 firebase-blueprint.json
-!firebase-applet-config.example.json
 
 # Logs & Debugging
 logs
