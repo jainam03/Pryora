@@ -389,19 +389,6 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
     }
   };
 
-  // Reset category if transaction type changes and current category doesn't match
-  useEffect(() => {
-    if (!categoryId) return;
-    if (type === 'transfer') {
-      setCategoryId('');
-      return;
-    }
-    const matching = categories.find(c => c.id === categoryId && c.type === type);
-    if (!matching) {
-      setCategoryId('');
-    }
-  }, [type, categoryId, categories]);
-
   const handleQuickCreateAccount = async () => {
     const trimmed = quickAccName.trim();
     if (!trimmed) {
