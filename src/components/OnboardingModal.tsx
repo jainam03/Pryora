@@ -42,8 +42,8 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({ onCompleted })
 
   // Accounts step state - clean starting accounts for Indian everyday tracking
   const [accounts, setAccounts] = useState<AccountDraft[]>([
-    { name: 'Bank Account / UPI', type: 'checking', balance: '0', institution: 'Primary Bank' },
-    { name: 'Cash Wallet', type: 'cash', balance: '0', institution: 'Cash' },
+    { name: 'Savings Account', type: 'savings', balance: '0', institution: 'Primary Bank' },
+    { name: 'UPI / Wallet', type: 'wallet', balance: '0', institution: 'UPI' },
   ]);
 
   const addAccountRow = (type: string = 'checking', defaultName: string = 'Bank Account') => {
@@ -234,9 +234,10 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({ onCompleted })
                       }}
                       className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-emerald-500"
                     >
-                      <option value="checking">Bank / UPI</option>
+                      <option value="savings">Savings (Personal)</option>
+                      <option value="checking">Current (Business)</option>
+                      <option value="wallet">UPI / Wallet / Circle</option>
                       <option value="cash">Cash</option>
-                      <option value="savings">Savings</option>
                       <option value="credit_card">Credit Card</option>
                     </select>
                   </div>

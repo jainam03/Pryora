@@ -147,9 +147,7 @@ export async function syncRemoteDbIfStale(): Promise<void> {
   if (mode !== 'remote-kv' && mode !== 'remote-blob') return;
   if (!dbInstance || !sqlStatic || dbDirty) return;
 
-  const now = Date.now();
-  if (now - lastRemoteSyncAt < 1500) return;
-  lastRemoteSyncAt = now;
+  lastRemoteSyncAt = Date.now();
 
   try {
     if (mode === 'remote-kv') {

@@ -81,8 +81,9 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
   const [localAccounts, setLocalAccounts] = useState<Account[]>(accounts);
   const [showQuickAddAccount, setShowQuickAddAccount] = useState<boolean>(false);
   const [quickAccName, setQuickAccName] = useState<string>('');
-  const [quickAccType, setQuickAccType] = useState<string>('checking');
+  const [quickAccType, setQuickAccType] = useState<string>('savings');
   const [creatingAccount, setCreatingAccount] = useState<boolean>(false);
+  const [showMoreDetails, setShowMoreDetails] = useState<boolean>(false);
 
   useEffect(() => {
     setLocalAccounts(accounts);
@@ -181,7 +182,10 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
       triggerAiCategorization(merchant.trim());
     }, 550);
 
-    // Reset category if transaction type changes and current category doesn't match
+    return () => clearTimeout(timer);
+  }, [merchant, type, isSplit, activeTx]);
+
+  // Reset category if transaction type changes and current category doesn't match
   useEffect(() => {
     if (!categoryId) return;
     if (type === 'transfer') {
@@ -193,39 +197,6 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
       setCategoryId('');
     }
   }, [type, categoryId, categories]);
-
-  const handleQuickCreateAccount = async () => {
-    const trimmed = quickAccName.trim();
-    if (!trimmed) {
-      setError('Please enter a name for your account (e.g. HDFC Bank, Cash, or UPI).');
-      return;
-    }
-    setCreatingAccount(true);
-    setError(null);
-    try {
-      const res = await apiRequest<{ account: Account }>('/api/accounts', {
-        method: 'POST',
-        body: JSON.stringify({
-          name: trimmed,
-          type: quickAccType,
-          currency: user?.currency || 'INR',
-          initialBalance: 0,
-        }),
-      });
-      const created = res.account;
-      setLocalAccounts(prev => [...prev, created]);
-      setAccountId(created.id);
-      setQuickAccName('');
-      setShowQuickAddAccount(false);
-    } catch (err: any) {
-      setError(err?.message || 'Could not create account. Please try again.');
-    } finally {
-      setCreatingAccount(false);
-    }
-  };
-
-  return () => clearTimeout(timer);
-  }, [merchant, type, isSplit, activeTx]);
 
   // Initialize form state
   useEffect(() => {
@@ -652,9 +623,9 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                       onChange={e => setQuickAccType(e.target.value)}
                       className="flex-1 px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
                     >
-                      <option value="checking">Bank / Checking</option>
-                      <option value="savings">Savings</option>
-                      <option value="wallet">UPI / Wallet</option>
+                      <option value="savings">Savings (Personal)</option>
+                      <option value="checking">Current (Business)</option>
+                      <option value="wallet">UPI / Wallet / Circle</option>
                       <option value="cash">Cash</option>
                       <option value="credit_card">Credit Card</option>
                     </select>
@@ -893,55 +864,73 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
             </div>
           )}
 
-          {/* Notes and Tags */}
-          <div className="space-y-2">
-            <div>
-              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">Notes (Optional)</label>
-              <input
-                type="text"
-                placeholder="Add contextual details or receipt references"
-                value={notes}
-                onChange={e => setNotes(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/80 text-xs font-medium text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">Tags (Press Enter)</label>
-              <div className="flex flex-wrap items-center gap-1.5 p-2 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50">
-                {tags.map(t => (
-                  <span
-                    key={t}
-                    className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs px-2.5 py-1 rounded-xl flex items-center gap-1 font-medium shadow-2xs"
-                  >
-                    #{t}
-                    <button type="button" onClick={() => removeTag(t)} className="text-slate-400 hover:text-slate-700 dark:hover:text-white ml-0.5">
-                      ×
-                    </button>
-                  </span>
-                ))}
-                <input
-                  type="text"
-                  placeholder="e.g. tax, vacation, reimbursed"
-                  value={tagInput}
-                  onChange={e => setTagInput(e.target.value)}
-                  onKeyDown={handleAddTag}
-                  className="bg-transparent text-xs text-slate-800 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none min-w-[120px] px-1 py-1"
-                />
-              </div>
-            </div>
+          {/* Progressive disclosure for optional details (Notes, Tags, Receipt) */}
+          <div className="pt-1">
+            <button
+              type="button"
+              onClick={() => setShowMoreDetails(v => !v)}
+              className="text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 inline-flex items-center gap-1.5 transition-colors"
+            >
+              <Plus className={`w-3.5 h-3.5 transition-transform ${showMoreDetails ? 'rotate-45' : ''}`} />
+              <span>
+                {showMoreDetails
+                  ? 'Hide optional details'
+                  : 'Add notes, tags, or receipt (optional)'}
+              </span>
+            </button>
           </div>
 
-          {/* Receipt Attachment */}
-          <div>
-            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">Receipt Attachment</label>
-            <input
-              type="file"
-              ref={fileInputRef}
-              accept="image/jpeg,image/png,image/webp"
-              className="hidden"
-              onChange={handleFileChange}
-            />
+          {showMoreDetails && (
+            <div className="space-y-3 pt-1">
+              {/* Notes and Tags */}
+              <div className="space-y-2">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">Notes (Optional)</label>
+                  <input
+                    type="text"
+                    placeholder="Add contextual details or receipt references"
+                    value={notes}
+                    onChange={e => setNotes(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/80 text-xs font-medium text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">Tags (Press Enter)</label>
+                  <div className="flex flex-wrap items-center gap-1.5 p-2 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50">
+                    {tags.map(t => (
+                      <span
+                        key={t}
+                        className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs px-2.5 py-1 rounded-xl flex items-center gap-1 font-medium shadow-2xs"
+                      >
+                        #{t}
+                        <button type="button" onClick={() => removeTag(t)} className="text-slate-400 hover:text-slate-700 dark:hover:text-white ml-0.5">
+                          ×
+                        </button>
+                      </span>
+                    ))}
+                    <input
+                      type="text"
+                      placeholder="e.g. tax, vacation, reimbursed"
+                      value={tagInput}
+                      onChange={e => setTagInput(e.target.value)}
+                      onKeyDown={handleAddTag}
+                      className="bg-transparent text-xs text-slate-800 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none min-w-[120px] px-1 py-1"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Receipt Attachment */}
+              <div>
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">Receipt Attachment</label>
+                <input
+                  type="file"
+                  ref={fileInputRef}
+                  accept="image/jpeg,image/png,image/webp"
+                  className="hidden"
+                  onChange={handleFileChange}
+                />
 
             {receiptDataUrl ? (
               <div className="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
@@ -969,7 +958,9 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                 <Upload className="w-4 h-4 text-slate-400 dark:text-slate-500" /> Upload receipt image (receipt proof)
               </button>
             )}
-          </div>
+              </div>
+            </div>
+          )}
 
           {/* Actions */}
           <div className="flex items-center justify-between gap-3 pt-3 border-t border-slate-100 dark:border-slate-800">

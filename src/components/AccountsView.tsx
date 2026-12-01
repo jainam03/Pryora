@@ -441,20 +441,21 @@ export const AccountsView: React.FC<AccountsViewProps> = ({ accounts, onRefresh 
                     onChange={e => setType(e.target.value)}
                     className="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/80 text-sm font-medium text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 focus:outline-none disabled:opacity-50"
                   >
-                    <option value="checking">Checking / Current</option>
-                    <option value="savings">Savings</option>
+                    <option value="savings">Savings Account (Personal / Salary)</option>
+                    <option value="checking">Current Account (Business)</option>
+                    <option value="wallet">UPI / Wallet / UPI Circle</option>
                     <option value="cash">Cash</option>
                     <option value="credit_card">Credit Card</option>
-                    <option value="investment">Investment</option>
-                    <option value="loan">Loan</option>
+                    <option value="investment">Investment (MF / FD / Stocks)</option>
+                    <option value="loan">Loan / EMI</option>
                   </select>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">Institution</label>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">Bank / Provider (Optional)</label>
                   <input
                     type="text"
-                    placeholder="e.g. Chase, HDFC"
+                    placeholder="e.g. HDFC, SBI, ICICI, Paytm"
                     value={institution}
                     onChange={e => setInstitution(e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/80 text-sm font-medium text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 focus:outline-none"
@@ -465,16 +466,19 @@ export const AccountsView: React.FC<AccountsViewProps> = ({ accounts, onRefresh 
               {!editingAccount && (
                 <div>
                   <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-                    Starting Balance ({currency})
+                    Current Balance ({currency}) <span className="font-normal lowercase text-slate-400">(optional)</span>
                   </label>
                   <input
                     type="number"
                     step="any"
-                    required
+                    placeholder="0"
                     value={balance}
                     onChange={e => setBalance(e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/80 text-sm font-bold text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 focus:outline-none"
                   />
+                  <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-1">
+                    Leave 0 if you just want to track expenses from today.
+                  </p>
                 </div>
               )}
 
