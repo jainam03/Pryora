@@ -181,7 +181,20 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
       triggerAiCategorization(merchant.trim());
     }, 550);
 
-    const handleQuickCreateAccount = async () => {
+    // Reset category if transaction type changes and current category doesn't match
+  useEffect(() => {
+    if (!categoryId) return;
+    if (type === 'transfer') {
+      setCategoryId('');
+      return;
+    }
+    const matching = categories.find(c => c.id === categoryId && c.type === type);
+    if (!matching) {
+      setCategoryId('');
+    }
+  }, [type, categoryId, categories]);
+
+  const handleQuickCreateAccount = async () => {
     const trimmed = quickAccName.trim();
     if (!trimmed) {
       setError('Please enter a name for your account (e.g. HDFC Bank, Cash, or UPI).');
@@ -404,6 +417,19 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
       setIsSubmitting(false);
     }
   };
+
+  // Reset category if transaction type changes and current category doesn't match
+  useEffect(() => {
+    if (!categoryId) return;
+    if (type === 'transfer') {
+      setCategoryId('');
+      return;
+    }
+    const matching = categories.find(c => c.id === categoryId && c.type === type);
+    if (!matching) {
+      setCategoryId('');
+    }
+  }, [type, categoryId, categories]);
 
   const handleQuickCreateAccount = async () => {
     const trimmed = quickAccName.trim();

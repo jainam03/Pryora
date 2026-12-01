@@ -122,6 +122,10 @@ const MainApp: React.FC = () => {
   useEffect(() => {
     if (user && user.onboarding_completed) {
       syncOfflineAndLoadData();
+    } else if (!user) {
+      setDashboardData(null);
+      setAccounts([]);
+      setCategories([]);
     }
   }, [user, syncOfflineAndLoadData]);
 
