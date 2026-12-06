@@ -9,7 +9,7 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import { useAuth } from '../context/AuthContext';
+import { useAuth, mapAuthError } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { isFirebaseConfigured } from '../lib/firebase';
 import {
@@ -25,6 +25,8 @@ import {
   Moon,
   Eye,
   EyeOff,
+  CheckCircle2,
+  RefreshCw,
 } from 'lucide-react';
 
 interface AuthScreenProps {
@@ -46,15 +48,37 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
   const [displayName, setDisplayName] = useState<string>('');
   const [email, setEmail] = useState<string>('');
   const [password, setPassword] = useState<string>('');
+  const [confirmPassword, setConfirmPassword] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(false);
   const [googleLoading, setGoogleLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [resendCooldown, setResendCooldown] = useState<number>(0);
 
   useEffect(() => {
     setMode(initialMode);
   }, [initialMode]);
+
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const timer = setTimeout(() => setResendCooldown(c => c - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [resendCooldown]);
+
+  const getPasswordStrength = (pw: string): { score: number; label: string; color: string } => {
+    if (!pw) return { score: 0, label: '', color: 'bg-slate-200 dark:bg-slate-800' };
+    let score = 0;
+    if (pw.length >= 8) score++;
+    if (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) score++;
+    if (/\d/.test(pw)) score++;
+    if (/[^A-Za-z0-9]/.test(pw)) score++;
+    if (score <= 1) return { score: 1, label: 'Weak', color: 'bg-rose-500' };
+    if (score === 2) return { score: 2, label: 'Fair', color: 'bg-amber-500' };
+    if (score === 3) return { score: 3, label: 'Good', color: 'bg-teal-500' };
+    return { score: 4, label: 'Strong', color: 'bg-emerald-500' };
+  };
+  const passwordStrength = getPasswordStrength(password);
 
   const handleGoogleSignIn = async () => {
     setGoogleLoading(true);
@@ -83,32 +107,27 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
       return;
     }
 
+    if (mode === 'signup' && password !== confirmPassword) {
+      setError('Passwords do not match. Please re-enter your password.');
+      return;
+    }
+
     if (mode === 'signin' && !password) {
       setError('Please enter your account password.');
       return;
     }
 
     setLoading(true);
+    setNotice(null);
     try {
       if (mode === 'signup') {
         await register(email.trim(), password, displayName.trim() || undefined, 'INR');
+        setResendCooldown(60);
       } else {
         await login(email.trim(), password);
       }
     } catch (err: any) {
-      const code = err?.code;
-      const message = code === 'auth/email-already-in-use'
-        ? 'Could not create an account with those details. Try signing in or resetting your password.'
-        : code === 'auth/weak-password'
-          ? 'Choose a longer password with at least 8 characters.'
-          : code === 'auth/invalid-email'
-            ? 'Enter a valid email address.'
-            : code === 'auth/too-many-requests'
-              ? 'Too many attempts. Wait a few minutes and try again.'
-              : code === 'auth/invalid-credential' || code === 'auth/wrong-password'
-                ? 'Email or password is incorrect. If this is an older Pryora account, use your existing password once to finish signing in.'
-                : err.message || 'Authentication failed. Please check your details and try again.';
-      setError(message);
+      setError(mapAuthError(err, 'Authentication failed. Please check your details and try again.'));
     } finally {
       setLoading(false);
     }
@@ -141,12 +160,13 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
     try {
       if (action === 'resend') {
         await resendVerificationEmail();
+        setResendCooldown(60);
         setNotice('Verification email sent. Check your inbox and spam folder.');
       } else {
         await refreshEmailVerification();
       }
     } catch (err: any) {
-      setError(err.message || 'Could not verify your email yet.');
+      setError(mapAuthError(err, 'Could not verify your email yet.'));
     } finally {
       setLoading(false);
     }
@@ -246,6 +266,65 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
           </div>
 
           <div className="bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800/90 p-6 sm:p-7 shadow-xl shadow-slate-950/5 dark:shadow-black/40 rounded-3xl">
+            {emailVerificationPending ? (
+              <section aria-live="polite" className="space-y-4">
+                <div className="w-11 h-11 rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto">
+                  <Mail className="w-5 h-5" />
+                </div>
+                <div className="text-center">
+                  <h2 className="text-base font-bold text-slate-900 dark:text-white">Verify your email to continue</h2>
+                  <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                    We sent a verification link to{' '}
+                    <span className="font-semibold text-slate-900 dark:text-white">
+                      {firebaseUser?.email || email || 'your email address'}
+                    </span>
+                    . Open the link in your inbox (or spam folder), then click below.
+                  </p>
+                </div>
+
+                {error && (
+                  <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800/80 text-rose-700 dark:text-rose-200 text-xs leading-relaxed">
+                    {error}
+                  </div>
+                )}
+
+                {notice && (
+                  <div role="status" className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/80 text-emerald-800 dark:text-emerald-200 text-xs leading-relaxed">
+                    {notice}
+                  </div>
+                )}
+
+                <div className="space-y-2.5 pt-1">
+                  <button
+                    type="button"
+                    disabled={loading}
+                    onClick={() => handleVerificationAction('check')}
+                    className="w-full h-11 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-md shadow-emerald-500/20 disabled:opacity-50"
+                  >
+                    <CheckCircle2 className="w-4 h-4" />
+                    <span>{loading ? 'Checking verification...' : "I've verified my email"}</span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={loading || resendCooldown > 0}
+                    onClick={() => handleVerificationAction('resend')}
+                    className="w-full h-10 px-4 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center justify-center gap-2 transition-colors disabled:opacity-50"
+                  >
+                    <RefreshCw className="w-3.5 h-3.5" />
+                    <span>{resendCooldown > 0 ? `Resend email in ${resendCooldown}s` : 'Resend verification email'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={loading}
+                    onClick={handleCancelVerification}
+                    className="w-full py-2 text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition-colors disabled:opacity-50"
+                  >
+                    Use a different account
+                  </button>
+                </div>
+              </section>
+            ) : (
+              <>
             {/* Mode Tabs */}
             <div className="grid grid-cols-2 gap-1 p-1 bg-slate-100 dark:bg-slate-950/80 rounded-xl border border-slate-200/80 dark:border-slate-800 mb-5">
               <button
@@ -253,6 +332,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                 onClick={() => {
                   setMode('signin');
                   setError(null);
+                  setNotice(null);
                 }}
                 className={`py-2 text-xs font-bold rounded-lg transition-all whitespace-nowrap ${
                   mode === 'signin'
@@ -267,6 +347,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                 onClick={() => {
                   setMode('signup');
                   setError(null);
+                  setNotice(null);
                 }}
                 className={`py-2 text-xs font-bold rounded-lg transition-all whitespace-nowrap ${
                   mode === 'signup'
@@ -288,20 +369,6 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
               <div role="status" className="mb-4 p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/80 text-emerald-800 dark:text-emerald-200 text-xs leading-relaxed">
                 {notice}
               </div>
-            )}
-
-            {emailVerificationPending && (
-              <section aria-live="polite" className="mb-4 p-4 rounded-xl bg-amber-50 dark:bg-amber-950/35 border border-amber-200 dark:border-amber-800/70">
-                <h2 className="text-sm font-bold text-slate-900 dark:text-white">Verify your email to continue</h2>
-                <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-                  We sent a verification link to {firebaseUser?.email || email || 'your email address'}. Verify it, then come back here.
-                </p>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  <button type="button" disabled={loading} onClick={() => handleVerificationAction('check')} className="px-3 py-2 rounded-lg bg-emerald-500 text-slate-950 text-xs font-bold disabled:opacity-50">I verified my email</button>
-                  <button type="button" disabled={loading} onClick={() => handleVerificationAction('resend')} className="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold disabled:opacity-50">Resend email</button>
-                  <button type="button" disabled={loading} onClick={handleCancelVerification} className="px-3 py-2 rounded-lg text-xs text-slate-600 dark:text-slate-400 hover:underline disabled:opacity-50">Not now</button>
-                </div>
-              </section>
             )}
 
             {isFirebaseConfigured && (
@@ -415,10 +482,54 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
+                {mode === 'signup' && password.length > 0 && (
+                  <div className="mt-2 space-y-1">
+                    <div className="grid grid-cols-4 gap-1">
+                      {[1, 2, 3, 4].map(level => (
+                        <div
+                          key={level}
+                          className={`h-1 rounded-full transition-colors ${
+                            passwordStrength.score >= level
+                              ? passwordStrength.color
+                              : 'bg-slate-200 dark:bg-slate-800'
+                          }`}
+                        />
+                      ))}
+                    </div>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center justify-between">
+                      <span>Use 8+ chars with letters, numbers & symbols</span>
+                      <span className="font-semibold">{passwordStrength.label}</span>
+                    </p>
+                  </div>
+                )}
                 {mode === 'signin' && isFirebaseConfigured && (
                   <button type="button" onClick={handlePasswordReset} disabled={loading} className="mt-1.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 hover:underline disabled:opacity-50">Forgot password?</button>
                 )}
               </div>
+
+              {mode === 'signup' && (
+                <div>
+                  <label
+                    htmlFor="input_auth_confirm_password"
+                    className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
+                  >
+                    Confirm Password
+                  </label>
+                  <div className="relative">
+                    <Lock className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      id="input_auth_confirm_password"
+                      type={showPassword ? 'text' : 'password'}
+                      required
+                      autoComplete="new-password"
+                      placeholder="Re-enter your password"
+                      value={confirmPassword}
+                      onChange={e => setConfirmPassword(e.target.value)}
+                      className="w-full h-11 pl-10 pr-3.5 bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-xl text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/25 focus:border-emerald-500 transition-all"
+                    />
+                  </div>
+                </div>
+              )}
 
               <button
                 id="btn_auth_continue"
@@ -463,6 +574,8 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                 <span>Guest Workspace</span>
               </button>
             </div>
+              </>
+            )}
           </div>
 
           {/* Honest Security Footer */}

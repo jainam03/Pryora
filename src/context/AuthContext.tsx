@@ -28,11 +28,48 @@ import {
   sendPasswordResetEmail,
   reload,
   updateProfile as updateFirebaseProfile,
+  updatePassword as updateFirebasePassword,
+  reauthenticateWithCredential,
+  EmailAuthProvider,
+  deleteUser,
   signOut as fbSignOut,
   onAuthStateChanged,
   User as FirebaseUser,
 } from 'firebase/auth';
 import { createOrUpdateUserProfile, deleteUserProfileDoc } from '../services/firestoreService';
+
+export function mapAuthError(err: any, fallback = 'Authentication failed. Please try again.'): string {
+  const code = err?.code;
+  switch (code) {
+    case 'auth/email-already-in-use':
+      return 'An account with this email already exists. Try signing in or resetting your password.';
+    case 'auth/weak-password':
+      return 'Choose a stronger password with at least 8 characters.';
+    case 'auth/invalid-email':
+      return 'Please enter a valid email address.';
+    case 'auth/user-not-found':
+    case 'auth/wrong-password':
+    case 'auth/invalid-credential':
+      return 'Incorrect email or password. Please check your details and try again.';
+    case 'auth/user-disabled':
+      return 'This account has been disabled. Please contact support.';
+    case 'auth/too-many-requests':
+      return 'Too many attempts. Please wait a few minutes before trying again.';
+    case 'auth/popup-blocked':
+      return 'Sign-in popup was blocked by your browser. Please allow popups for this site and try again.';
+    case 'auth/popup-closed-by-user':
+    case 'auth/cancelled-popup-request':
+      return 'Google Sign-In was cancelled before completion.';
+    case 'auth/account-exists-with-different-credential':
+      return 'An account already exists with this email using a different sign-in method.';
+    case 'auth/network-request-failed':
+      return 'Network error. Check your internet connection and try again.';
+    case 'auth/requires-recent-login':
+      return 'For your security, please sign out and sign back in before completing this action.';
+    default:
+      return err?.message || fallback;
+  }
+}
 
 interface AuthContextType {
   user: User | null;
@@ -51,6 +88,8 @@ interface AuthContextType {
   refreshEmailVerification: () => Promise<void>;
   cancelEmailVerification: () => Promise<void>;
   resetPassword: (email: string) => Promise<void>;
+  changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
+  logoutAllDevices: () => Promise<void>;
   logout: () => Promise<void>;
   deleteAccount: () => Promise<void>;
   updateProfile: (data: Partial<User>) => Promise<void>;
@@ -182,9 +221,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         displayName: fbUser.displayName,
         photoURL: fbUser.photoURL,
       });
-    } catch (err) {
+    } catch (err: any) {
       console.error('Google Sign-in failed:', err);
-      throw err;
+      throw new Error(mapAuthError(err, 'Google Sign-In did not complete. Please try again.'));
     } finally {
       setIsLoading(false);
     }
@@ -204,73 +243,58 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const login = async (email: string, password: string) => {
+    const normalizedEmail = email.trim().toLowerCase();
+
+    // Shared demo account always authenticates via PRYORA backend
+    if (normalizedEmail === 'demo@pryora.app') {
+      const res = await apiRequest<{ token: string; user: User }>('/api/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({ email: normalizedEmail, password }),
+      });
+      applyAuthenticatedSession(res.token, res.user);
+      return;
+    }
+
+    // 1. Primary Firebase Auth flow when Firebase is configured
+    if (isFirebaseConfigured && auth) {
+      try {
+        const cred = await signInWithEmailAndPassword(auth, normalizedEmail, password);
+        if (!cred.user.emailVerified) {
+          setFirebaseUser(cred.user);
+          setEmailVerificationPending(true);
+          return;
+        }
+        const idToken = await cred.user.getIdToken(true);
+        const res = await apiRequest<{ token: string; user: User }>('/api/auth/firebase-login', {
+          method: 'POST',
+          body: JSON.stringify({ idToken }),
+        });
+        setEmailVerificationPending(false);
+        applyAuthenticatedSession(res.token, res.user);
+        await createOrUpdateUserProfile({
+          uid: cred.user.uid,
+          email: cred.user.email,
+          displayName: cred.user.displayName,
+          photoURL: cred.user.photoURL,
+        });
+        return;
+      } catch (fbErr: any) {
+        // Only fall back to legacy backend login when Firebase has no matching credential
+        if (fbErr?.code !== 'auth/user-not-found' && fbErr?.code !== 'auth/invalid-credential') {
+          throw new Error(mapAuthError(fbErr));
+        }
+      }
+    }
+
+    // 2. Backend SQLite Auth (fallback for legacy accounts or non-Firebase deployments)
     try {
       const res = await apiRequest<{ token: string; user: User }>('/api/auth/login', {
         method: 'POST',
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ email: normalizedEmail, password }),
       });
-      // A successful legacy login proves ownership of this password. Create the
-      // matching Firebase credential so recovery can move to Firebase over time.
-      if (isFirebaseConfigured && auth) {
-        try {
-          const credential = await createUserWithEmailAndPassword(auth, email.trim().toLowerCase(), password);
-          if (res.user.display_name) {
-            await updateFirebaseProfile(credential.user, { displayName: res.user.display_name });
-          }
-          await sendEmailVerification(credential.user);
-          setFirebaseUser(credential.user);
-          setEmailVerificationPending(true);
-        } catch (migrationError: any) {
-          // If Firebase already has this email, try the same password there.
-          // This completes a previous migration attempt without blocking the
-          // already-verified legacy login if Firebase uses another provider.
-          if (migrationError?.code === 'auth/email-already-in-use') {
-            try {
-              const credential = await signInWithEmailAndPassword(auth, email.trim().toLowerCase(), password);
-              if (credential.user.emailVerified) {
-                const idToken = await credential.user.getIdToken(true);
-                const firebaseSession = await apiRequest<{ token: string; user: User }>('/api/auth/firebase-login', {
-                  method: 'POST',
-                  body: JSON.stringify({ idToken }),
-                });
-                applyAuthenticatedSession(firebaseSession.token, firebaseSession.user);
-                return;
-              }
-              await sendEmailVerification(credential.user);
-              setFirebaseUser(credential.user);
-              setEmailVerificationPending(true);
-            } catch {
-              // The Firebase account may use Google or another password.
-            }
-          } else {
-            console.warn('Legacy Firebase account migration deferred:', migrationError?.code || migrationError);
-          }
-        }
-      }
       applyAuthenticatedSession(res.token, res.user);
-      return;
     } catch (backendErr: any) {
-      // Fallback for legacy accounts created via Firebase Email/Password
-      if (isFirebaseConfigured && auth && backendErr?.status === 401) {
-        try {
-          const cred = await signInWithEmailAndPassword(auth, email, password);
-          if (!cred.user.emailVerified) {
-            setFirebaseUser(cred.user);
-            setEmailVerificationPending(true);
-            return;
-          }
-          const idToken = await cred.user.getIdToken(true);
-          const res = await apiRequest<{ token: string; user: User }>('/api/auth/firebase-login', {
-            method: 'POST',
-            body: JSON.stringify({ idToken }),
-          });
-          applyAuthenticatedSession(res.token, res.user);
-          return;
-        } catch {
-          // Surface the clean backend authentication error
-        }
-      }
-      throw backendErr;
+      throw new Error(backendErr?.message || 'Incorrect email or password. Please check your details and try again.');
     }
   };
 
@@ -340,6 +364,53 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setEmailVerificationPending(false);
   };
 
+  const changePassword = async (currentPassword: string, newPassword: string) => {
+    if (newPassword.length < 8) {
+      throw new Error('New password must be at least 8 characters long.');
+    }
+
+    const fbCurrent = auth?.currentUser;
+    const isPasswordProvider = fbCurrent?.providerData?.some(p => p.providerId === 'password');
+
+    if (fbCurrent && isPasswordProvider && fbCurrent.email) {
+      try {
+        const cred = EmailAuthProvider.credential(fbCurrent.email, currentPassword);
+        await reauthenticateWithCredential(fbCurrent, cred);
+        await updateFirebasePassword(fbCurrent, newPassword);
+        return;
+      } catch (err: any) {
+        throw new Error(mapAuthError(err, 'Could not update your password.'));
+      }
+    }
+
+    await apiRequest<{ message: string }>('/api/auth/change-password', {
+      method: 'POST',
+      body: JSON.stringify({ currentPassword, newPassword }),
+    });
+  };
+
+  const logoutAllDevices = async () => {
+    const currentToken = getStoredToken();
+    if (currentToken) {
+      await apiRequest<{ message: string }>('/api/auth/logout-all', {
+        method: 'POST',
+      });
+    }
+    if (auth) {
+      try {
+        await fbSignOut(auth);
+      } catch {
+        // Ignore
+      }
+    }
+    setStoredToken(null);
+    clearOfflineUserData();
+    setToken(null);
+    setUser(null);
+    setFirebaseUser(null);
+    setEmailVerificationPending(false);
+  };
+
   const logout = async () => {
     const currentToken = getStoredToken();
     if (currentToken) {
@@ -377,11 +448,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     if (firebaseUser) {
       await deleteUserProfileDoc(firebaseUser.uid);
-      if (auth) {
+      if (auth?.currentUser) {
         try {
-          await fbSignOut(auth);
+          await deleteUser(auth.currentUser);
         } catch {
-          // Ignore
+          // If Firebase requires recent login, sign out cleanly
+          try {
+            await fbSignOut(auth);
+          } catch {
+            // Ignore
+          }
         }
       }
     }
@@ -391,6 +467,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setToken(null);
     setUser(null);
     setFirebaseUser(null);
+    setEmailVerificationPending(false);
   };
 
   const updateProfile = async (data: Partial<User>) => {
@@ -429,6 +506,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         refreshEmailVerification,
         cancelEmailVerification,
         resetPassword,
+        changePassword,
+        logoutAllDevices,
         logout,
         deleteAccount,
         updateProfile,

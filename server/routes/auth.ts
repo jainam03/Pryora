@@ -385,7 +385,7 @@ authRouter.post('/firebase-login', authAttemptLimiter, async (req, res) => {
     );
 
     res.json({
-      message: 'Signed in with Google successfully.',
+      message: claims.signInProvider === 'google.com' ? 'Signed in with Google successfully.' : 'Signed in successfully.',
       user,
       token,
     });
