@@ -21,8 +21,13 @@ import {
 } from '../lib/api';
 import { auth, googleProvider, isFirebaseConfigured } from '../lib/firebase';
 import {
+  createUserWithEmailAndPassword,
   signInWithPopup,
   signInWithEmailAndPassword,
+  sendEmailVerification,
+  sendPasswordResetEmail,
+  reload,
+  updateProfile as updateFirebaseProfile,
   signOut as fbSignOut,
   onAuthStateChanged,
   User as FirebaseUser,
@@ -36,11 +41,16 @@ interface AuthContextType {
   isFirebaseAuth: boolean;
   isDemoUser: boolean;
   isLoading: boolean;
+  emailVerificationPending: boolean;
   login: (email: string, password: string) => Promise<void>;
   loginDemo: () => Promise<void>;
   loginWithGoogle: () => Promise<void>;
   quickStart: (email?: string, displayName?: string) => Promise<void>;
   register: (email: string, password: string, displayName?: string, currency?: string) => Promise<void>;
+  resendVerificationEmail: () => Promise<void>;
+  refreshEmailVerification: () => Promise<void>;
+  cancelEmailVerification: () => Promise<void>;
+  resetPassword: (email: string) => Promise<void>;
   logout: () => Promise<void>;
   deleteAccount: () => Promise<void>;
   updateProfile: (data: Partial<User>) => Promise<void>;
@@ -55,6 +65,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [firebaseUser, setFirebaseUser] = useState<FirebaseUser | null>(null);
   const [token, setToken] = useState<string | null>(getStoredToken());
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [emailVerificationPending, setEmailVerificationPending] = useState(false);
 
   const isFirebaseAuth = Boolean(firebaseUser);
   const isDemoUser = user?.email === 'demo@pryora.app';
@@ -96,6 +107,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (isFirebaseConfigured && auth) {
       unsubscribe = onAuthStateChanged(auth, async fbUser => {
         setFirebaseUser(fbUser);
+        const requiresEmailVerification = Boolean(
+          fbUser &&
+          !fbUser.emailVerified &&
+          fbUser.providerData.some(provider => provider.providerId === 'password')
+        );
+        setEmailVerificationPending(requiresEmailVerification);
+        if (requiresEmailVerification) {
+          setIsLoading(false);
+          return;
+        }
         if (fbUser && !getStoredToken()) {
           try {
             const idToken = await fbUser.getIdToken();
@@ -188,6 +209,44 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         method: 'POST',
         body: JSON.stringify({ email, password }),
       });
+      // A successful legacy login proves ownership of this password. Create the
+      // matching Firebase credential so recovery can move to Firebase over time.
+      if (isFirebaseConfigured && auth) {
+        try {
+          const credential = await createUserWithEmailAndPassword(auth, email.trim().toLowerCase(), password);
+          if (res.user.display_name) {
+            await updateFirebaseProfile(credential.user, { displayName: res.user.display_name });
+          }
+          await sendEmailVerification(credential.user);
+          setFirebaseUser(credential.user);
+          setEmailVerificationPending(true);
+        } catch (migrationError: any) {
+          // If Firebase already has this email, try the same password there.
+          // This completes a previous migration attempt without blocking the
+          // already-verified legacy login if Firebase uses another provider.
+          if (migrationError?.code === 'auth/email-already-in-use') {
+            try {
+              const credential = await signInWithEmailAndPassword(auth, email.trim().toLowerCase(), password);
+              if (credential.user.emailVerified) {
+                const idToken = await credential.user.getIdToken(true);
+                const firebaseSession = await apiRequest<{ token: string; user: User }>('/api/auth/firebase-login', {
+                  method: 'POST',
+                  body: JSON.stringify({ idToken }),
+                });
+                applyAuthenticatedSession(firebaseSession.token, firebaseSession.user);
+                return;
+              }
+              await sendEmailVerification(credential.user);
+              setFirebaseUser(credential.user);
+              setEmailVerificationPending(true);
+            } catch {
+              // The Firebase account may use Google or another password.
+            }
+          } else {
+            console.warn('Legacy Firebase account migration deferred:', migrationError?.code || migrationError);
+          }
+        }
+      }
       applyAuthenticatedSession(res.token, res.user);
       return;
     } catch (backendErr: any) {
@@ -195,6 +254,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (isFirebaseConfigured && auth && backendErr?.status === 401) {
         try {
           const cred = await signInWithEmailAndPassword(auth, email, password);
+          if (!cred.user.emailVerified) {
+            setFirebaseUser(cred.user);
+            setEmailVerificationPending(true);
+            return;
+          }
           const idToken = await cred.user.getIdToken(true);
           const res = await apiRequest<{ token: string; user: User }>('/api/auth/firebase-login', {
             method: 'POST',
@@ -223,11 +287,57 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     displayName?: string,
     currency: string = 'INR'
   ) => {
+    if (isFirebaseConfigured && auth) {
+      const credential = await createUserWithEmailAndPassword(auth, email.trim().toLowerCase(), password);
+      if (displayName?.trim()) {
+        await updateFirebaseProfile(credential.user, { displayName: displayName.trim().slice(0, 80) });
+      }
+      await sendEmailVerification(credential.user);
+      setFirebaseUser(credential.user);
+      setEmailVerificationPending(true);
+      return;
+    }
+
     const res = await apiRequest<{ token: string; user: User }>('/api/auth/register', {
       method: 'POST',
       body: JSON.stringify({ email, password, displayName, currency }),
     });
     applyAuthenticatedSession(res.token, res.user);
+  };
+
+  const resendVerificationEmail = async () => {
+    const currentUser = auth?.currentUser;
+    if (!currentUser || currentUser.emailVerified) {
+      throw new Error('Sign in again to request another verification email.');
+    }
+    await sendEmailVerification(currentUser);
+  };
+
+  const refreshEmailVerification = async () => {
+    const currentUser = auth?.currentUser;
+    if (!currentUser) throw new Error('Your sign-in expired. Please sign in again.');
+    await reload(currentUser);
+    if (!currentUser.emailVerified) {
+      throw new Error('Your email is not verified yet. Open the link in your email, then try again.');
+    }
+    const idToken = await currentUser.getIdToken(true);
+    const res = await apiRequest<{ token: string; user: User }>('/api/auth/firebase-login', {
+      method: 'POST',
+      body: JSON.stringify({ idToken }),
+    });
+    setEmailVerificationPending(false);
+    applyAuthenticatedSession(res.token, res.user);
+  };
+
+  const resetPassword = async (email: string) => {
+    if (!auth) throw new Error('Password recovery is unavailable until Firebase is configured.');
+    await sendPasswordResetEmail(auth, email.trim().toLowerCase());
+  };
+
+  const cancelEmailVerification = async () => {
+    if (auth?.currentUser) await fbSignOut(auth);
+    setFirebaseUser(null);
+    setEmailVerificationPending(false);
   };
 
   const logout = async () => {
@@ -257,6 +367,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setToken(null);
     setUser(null);
     setFirebaseUser(null);
+    setEmailVerificationPending(false);
   };
 
   const deleteAccount = async () => {
@@ -308,11 +419,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         isFirebaseAuth,
         isDemoUser,
         isLoading,
+        emailVerificationPending,
         login,
         loginDemo,
         loginWithGoogle,
         quickStart,
         register,
+        resendVerificationEmail,
+        refreshEmailVerification,
+        cancelEmailVerification,
+        resetPassword,
         logout,
         deleteAccount,
         updateProfile,

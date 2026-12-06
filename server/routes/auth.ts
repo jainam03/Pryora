@@ -280,7 +280,7 @@ authRouter.post('/login', authAttemptLimiter, (req, res) => {
   }
 });
 
-// POST /api/auth/firebase-login - Cryptographically verified Google Sign-In via Firebase ID token
+// POST /api/auth/firebase-login - Cryptographically verified Firebase ID token
 authRouter.post('/firebase-login', authAttemptLimiter, async (req, res) => {
   try {
     const { idToken, currency } = req.body || {};
@@ -337,7 +337,15 @@ authRouter.post('/firebase-login', authAttemptLimiter, async (req, res) => {
       return;
     }
 
-    // Match by Firebase UID first; only link to an existing email account when email is verified by Google
+    if (claims.signInProvider === 'password' && !claims.emailVerified) {
+      res.status(403).json({
+        error: 'Verify your email address before opening your Pryora workspace.',
+        code: 'EMAIL_NOT_VERIFIED',
+      });
+      return;
+    }
+
+    // Match by Firebase UID first; link older workspace records by email only after Firebase verifies it.
     let existing = queryOne<any>('SELECT * FROM users WHERE id = ?', [claims.uid]);
     if (!existing && claims.emailVerified) {
       existing = queryOne<any>('SELECT * FROM users WHERE email = ?', [claims.email]);
@@ -361,6 +369,12 @@ authRouter.post('/firebase-login', authAttemptLimiter, async (req, res) => {
       });
     } else {
       userId = existing.id;
+    }
+
+    // Once a verified Firebase password credential is used, retire the old
+    // locally stored password so password resets cannot leave a stale login active.
+    if (claims.signInProvider === 'password' && claims.emailVerified) {
+      run("UPDATE users SET password_hash = 'firebase_managed', salt = 'firebase_managed', updated_at = ? WHERE id = ?", [now, userId]);
     }
 
     const token = createSession(userId);

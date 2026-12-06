@@ -23,6 +23,8 @@ import {
   Zap,
   Sun,
   Moon,
+  Eye,
+  EyeOff,
 } from 'lucide-react';
 
 interface AuthScreenProps {
@@ -34,7 +36,10 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
   onBackToLanding,
   initialMode = 'signin',
 }) => {
-  const { login, register, quickStart, loginDemo, loginWithGoogle } = useAuth();
+  const {
+    login, register, quickStart, loginDemo, loginWithGoogle,
+    firebaseUser, emailVerificationPending, resendVerificationEmail, refreshEmailVerification, cancelEmailVerification, resetPassword,
+  } = useAuth();
   const { resolvedTheme, toggleTheme } = useTheme();
 
   const [mode, setMode] = useState<'signin' | 'signup'>(initialMode);
@@ -44,6 +49,8 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
   const [loading, setLoading] = useState<boolean>(false);
   const [googleLoading, setGoogleLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => {
     setMode(initialMode);
@@ -52,6 +59,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
   const handleGoogleSignIn = async () => {
     setGoogleLoading(true);
     setError(null);
+    setNotice(null);
     try {
       await loginWithGoogle();
     } catch (err: any) {
@@ -88,7 +96,69 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
         await login(email.trim(), password);
       }
     } catch (err: any) {
-      setError(err.message || 'Authentication failed. Please check your details and try again.');
+      const code = err?.code;
+      const message = code === 'auth/email-already-in-use'
+        ? 'Could not create an account with those details. Try signing in or resetting your password.'
+        : code === 'auth/weak-password'
+          ? 'Choose a longer password with at least 8 characters.'
+          : code === 'auth/invalid-email'
+            ? 'Enter a valid email address.'
+            : code === 'auth/too-many-requests'
+              ? 'Too many attempts. Wait a few minutes and try again.'
+              : code === 'auth/invalid-credential' || code === 'auth/wrong-password'
+                ? 'Email or password is incorrect. If this is an older Pryora account, use your existing password once to finish signing in.'
+                : err.message || 'Authentication failed. Please check your details and try again.';
+      setError(message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handlePasswordReset = async () => {
+    if (!email.trim()) {
+      setError('Enter your email address first, then choose Forgot password.');
+      return;
+    }
+    setError(null);
+    setNotice(null);
+    setLoading(true);
+    try {
+      await resetPassword(email);
+      setNotice('If an account uses this email, Firebase will send password reset instructions shortly.');
+    } catch (err: any) {
+      setError(err?.code === 'auth/too-many-requests'
+        ? 'Too many requests. Wait a few minutes before trying again.'
+        : err.message || 'Could not send password reset instructions.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleVerificationAction = async (action: 'resend' | 'check') => {
+    setError(null);
+    setNotice(null);
+    setLoading(true);
+    try {
+      if (action === 'resend') {
+        await resendVerificationEmail();
+        setNotice('Verification email sent. Check your inbox and spam folder.');
+      } else {
+        await refreshEmailVerification();
+      }
+    } catch (err: any) {
+      setError(err.message || 'Could not verify your email yet.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleCancelVerification = async () => {
+    setLoading(true);
+    try {
+      await cancelEmailVerification();
+      setNotice('Verification paused. You can finish it the next time you sign in.');
+    } catch (err: any) {
+      setError(err.message || 'Could not close verification.');
     } finally {
       setLoading(false);
     }
@@ -214,6 +284,26 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
               </div>
             )}
 
+            {notice && (
+              <div role="status" className="mb-4 p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/80 text-emerald-800 dark:text-emerald-200 text-xs leading-relaxed">
+                {notice}
+              </div>
+            )}
+
+            {emailVerificationPending && (
+              <section aria-live="polite" className="mb-4 p-4 rounded-xl bg-amber-50 dark:bg-amber-950/35 border border-amber-200 dark:border-amber-800/70">
+                <h2 className="text-sm font-bold text-slate-900 dark:text-white">Verify your email to continue</h2>
+                <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                  We sent a verification link to {firebaseUser?.email || email || 'your email address'}. Verify it, then come back here.
+                </p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <button type="button" disabled={loading} onClick={() => handleVerificationAction('check')} className="px-3 py-2 rounded-lg bg-emerald-500 text-slate-950 text-xs font-bold disabled:opacity-50">I verified my email</button>
+                  <button type="button" disabled={loading} onClick={() => handleVerificationAction('resend')} className="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold disabled:opacity-50">Resend email</button>
+                  <button type="button" disabled={loading} onClick={handleCancelVerification} className="px-3 py-2 rounded-lg text-xs text-slate-600 dark:text-slate-400 hover:underline disabled:opacity-50">Not now</button>
+                </div>
+              </section>
+            )}
+
             {isFirebaseConfigured && (
               <>
                 {/* Google Sign-In — harmonized across light and dark modes */}
@@ -312,20 +402,21 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                   <Lock className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     id="input_auth_password"
-                    type="password"
+                    type={showPassword ? 'text' : 'password'}
                     required
                     autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
                     minLength={mode === 'signup' ? 8 : undefined}
                     placeholder={mode === 'signup' ? 'At least 8 characters' : 'Enter your password'}
                     value={password}
                     onChange={e => setPassword(e.target.value)}
-                    className="w-full h-11 pl-10 pr-3.5 bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-xl text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/25 focus:border-emerald-500 transition-all"
+                    className="w-full h-11 pl-10 pr-11 bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-xl text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/25 focus:border-emerald-500 transition-all"
                   />
+                  <button type="button" onClick={() => setShowPassword(value => !value)} aria-label={showPassword ? 'Hide password' : 'Show password'} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-800 dark:hover:text-slate-200">
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
                 </div>
-                {mode === 'signin' && (
-                  <p className="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400">
-                    Google accounts recover via Google; self-serve email reset is coming soon.
-                  </p>
+                {mode === 'signin' && isFirebaseConfigured && (
+                  <button type="button" onClick={handlePasswordReset} disabled={loading} className="mt-1.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 hover:underline disabled:opacity-50">Forgot password?</button>
                 )}
               </div>
 

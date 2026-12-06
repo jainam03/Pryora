@@ -41,7 +41,7 @@ const VALID_TABS: TabType[] = [
 ];
 
 const MainApp: React.FC = () => {
-  const { user, isLoading, refreshUser } = useAuth();
+  const { user, isLoading, refreshUser, emailVerificationPending } = useAuth();
 
   // Root view mode:
   // - Standard browser visits start on 'landing'
@@ -142,10 +142,10 @@ const MainApp: React.FC = () => {
 
   // If user signs in while on auth screen, transition to app
   useEffect(() => {
-    if (user && currentView === 'auth') {
+    if (user && currentView === 'auth' && !emailVerificationPending) {
       setCurrentView('app');
     }
-  }, [user, currentView]);
+  }, [user, currentView, emailVerificationPending]);
 
   if (isLoading) {
     return (
@@ -201,7 +201,7 @@ const MainApp: React.FC = () => {
   }
 
   // 2. Authentication Screen
-  if (currentView === 'auth' && !user) {
+  if ((currentView === 'auth' && !user) || emailVerificationPending) {
     return (
       <>
         <AuthScreen

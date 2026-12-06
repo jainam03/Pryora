@@ -229,6 +229,7 @@ export interface VerifiedFirebaseClaims {
   uid: string;
   email: string;
   emailVerified: boolean;
+  signInProvider?: string;
   name?: string;
 }
 
@@ -342,6 +343,9 @@ export async function verifyFirebaseIdToken(
     uid: payload.sub.trim(),
     email: payload.email.trim().toLowerCase(),
     emailVerified: Boolean(payload.email_verified),
+    signInProvider: typeof payload.firebase?.sign_in_provider === 'string'
+      ? payload.firebase.sign_in_provider
+      : undefined,
     name: typeof payload.name === 'string' ? payload.name.trim() : undefined,
   };
 }
