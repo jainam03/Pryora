@@ -68,6 +68,15 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({ isOp
     setNotice(null);
   }, [isOpen, user]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !confirmDeleteOpen) onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, confirmDeleteOpen, onClose]);
+
   if (!isOpen || !user) return null;
 
   const isGuestUser = user.email.endsWith('@pryora.local');
@@ -162,7 +171,15 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({ isOp
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-md p-4">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Account & Security"
+      onClick={e => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-md p-4"
+    >
       <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto animate-in fade-in zoom-in-95 duration-200">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800 sticky top-0 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md z-10">
@@ -364,7 +381,7 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({ isOp
         title="Delete Account Permanently?"
         message="This will permanently erase your accounts, transactions, budgets, goals, receipts, and profile. This action cannot be undone."
         confirmLabel="Yes, Delete My Account"
-        variant="danger"
+        isDestructive={true}
         onConfirm={handleDeleteAccount}
         onCancel={() => setConfirmDeleteOpen(false)}
       />

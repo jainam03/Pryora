@@ -79,6 +79,7 @@ interface DispatchParams {
   pageContext: string | null;
   submittedAt: string;
   submissionId: string;
+  origin?: string;
 }
 
 interface DispatchResult {
@@ -108,6 +109,7 @@ async function sendViaResend(params: DispatchParams): Promise<boolean> {
   const attemptSend = async (fromAddr: string): Promise<{ ok: boolean; status: number }> => {
     const response = await fetch('https://api.resend.com/emails', {
       method: 'POST',
+      signal: AbortSignal.timeout(5000),
       headers: {
         Authorization: `Bearer ${apiKey}`,
         'Content-Type': 'application/json',
@@ -147,11 +149,18 @@ async function sendViaResend(params: DispatchParams): Promise<boolean> {
 
 async function sendViaFormSubmit(params: DispatchParams): Promise<boolean> {
   try {
-    const appOrigin = (process.env.APP_URL || 'https://pryora.app').trim();
+    const appOrigin = (
+      params.origin ||
+      process.env.APP_URL ||
+      (process.env.VERCEL_PROJECT_PRODUCTION_URL
+        ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+        : 'https://pryora.vercel.app')
+    ).trim();
     const response = await fetch(
       `https://formsubmit.co/ajax/${encodeURIComponent(params.recipientEmail)}`,
       {
         method: 'POST',
+        signal: AbortSignal.timeout(5000),
         headers: {
           'Content-Type': 'application/json',
           Accept: 'application/json',
@@ -298,7 +307,12 @@ feedbackRouter.post('/', feedbackRateLimiter, async (req: AuthenticatedRequest, 
       ]
     );
 
-    // Directly dispatch email to platform owner inbox
+    const requestOrigin =
+      typeof req.headers.origin === 'string' && req.headers.origin.startsWith('http')
+        ? req.headers.origin
+        : undefined;
+
+    // Best-effort email dispatch to platform owner inbox (feedback is already safely persisted in DB)
     const dispatch = await dispatchFeedbackEmail({
       recipientEmail,
       senderEmail: cleanEmail,
@@ -307,19 +321,15 @@ feedbackRouter.post('/', feedbackRateLimiter, async (req: AuthenticatedRequest, 
       pageContext: cleanPageContext,
       submittedAt: now,
       submissionId,
+      origin: requestOrigin,
     });
 
     if (dispatch.delivered) {
       run(`UPDATE feedback_submissions SET email_delivered = 1 WHERE id = ?`, [submissionId]);
-    }
-
-    if (!dispatch.delivered && dispatch.provider !== 'test-skip') {
-      res.status(503).json({
-        error:
-          'We saved your feedback, but our email service could not deliver it right now. Please try again in a moment.',
-        id: submissionId,
-      });
-      return;
+    } else if (dispatch.provider !== 'test-skip') {
+      console.warn(
+        `Feedback ${submissionId} saved to database, but email notification could not be delivered (set RESEND_API_KEY for reliable email alerts).`
+      );
     }
 
     res.status(201).json({

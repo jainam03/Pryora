@@ -231,6 +231,15 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
     setError(null);
   }, [activeTx, initialData, isOpen, accounts, categories]);
 
+  useEffect(() => {
+    if (!isOpen || isConfirmingDelete) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, isConfirmingDelete, onClose]);
+
   if (!isOpen) return null;
 
   // Split calculations
@@ -420,7 +429,16 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
   };
 
   return (
-    <div id="transaction_modal" className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-md p-3.5 sm:p-4 overflow-y-auto">
+    <div
+      id="transaction_modal"
+      role="dialog"
+      aria-modal="true"
+      aria-label={initialTransaction ? 'Edit Transaction' : 'Record Transaction'}
+      onClick={e => {
+        if (e.target === e.currentTarget && !isConfirmingDelete) onClose();
+      }}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-md p-3.5 sm:p-4 overflow-y-auto"
+    >
       <div className="bg-white/95 dark:bg-slate-900/95 backdrop-blur-2xl rounded-3xl shadow-2xl border border-slate-200/80 dark:border-white/10 w-full max-w-xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
         
         {/* Header */}

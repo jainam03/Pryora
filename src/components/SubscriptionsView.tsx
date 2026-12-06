@@ -256,7 +256,11 @@ export const SubscriptionsView: React.FC<SubscriptionsViewProps> = ({
 
       {/* Rules List */}
       {loading ? (
-        <div className="p-12 text-center text-xs text-slate-400 dark:text-slate-500">Loading recurring rules...</div>
+        <div className="space-y-3 animate-pulse" aria-busy="true" aria-label="Loading recurring rules">
+          {[0, 1, 2].map(i => (
+            <div key={i} className="h-20 rounded-2xl bg-white/70 dark:bg-slate-900/70 border border-slate-200/70 dark:border-white/10" />
+          ))}
+        </div>
       ) : rules.length === 0 ? (
         <div className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl p-12 rounded-3xl border border-slate-200/80 dark:border-white/10 text-center space-y-3">
           <CalendarClock className="w-10 h-10 text-slate-300 dark:text-slate-600 mx-auto" />

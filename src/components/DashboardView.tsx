@@ -508,8 +508,14 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
   if (!data) {
     return (
-      <div className="p-12 text-center text-slate-500 text-sm">
-        Loading expense tracker...
+      <div className="space-y-5 pb-12 animate-pulse" aria-busy="true" aria-label="Loading workspace">
+        <div className="h-52 rounded-3xl bg-white/70 dark:bg-slate-900/70 border border-slate-200/70 dark:border-white/10" />
+        <div className="h-44 rounded-3xl bg-white/70 dark:bg-slate-900/70 border border-slate-200/70 dark:border-white/10" />
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {[0, 1, 2, 3].map(i => (
+            <div key={i} className="h-32 rounded-2xl bg-white/70 dark:bg-slate-900/70 border border-slate-200/70 dark:border-white/10" />
+          ))}
+        </div>
       </div>
     );
   }

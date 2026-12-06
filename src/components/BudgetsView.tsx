@@ -172,7 +172,11 @@ export const BudgetsView: React.FC<BudgetsViewProps> = ({ categories, onDataChan
 
       {/* Budgets List */}
       {loading ? (
-        <div className="p-12 text-center text-xs text-slate-400 dark:text-slate-500">Loading budgets...</div>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 animate-pulse" aria-busy="true" aria-label="Loading budgets">
+          {[0, 1, 2].map(i => (
+            <div key={i} className="h-36 rounded-2xl bg-white/70 dark:bg-slate-900/70 border border-slate-200/70 dark:border-white/10" />
+          ))}
+        </div>
       ) : budgets.length === 0 ? (
         <div className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl p-12 rounded-3xl border border-slate-200/80 dark:border-white/10 text-center space-y-3">
           <PieChart className="w-10 h-10 text-slate-300 dark:text-slate-600 mx-auto" />

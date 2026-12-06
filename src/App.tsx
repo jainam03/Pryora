@@ -70,6 +70,7 @@ const MainApp: React.FC = () => {
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [loadingData, setLoadingData] = useState<boolean>(true);
+  const [dataError, setDataError] = useState<string | null>(null);
 
   // Persist last visited root view ('landing' or 'app')
   useEffect(() => {
@@ -95,6 +96,7 @@ const MainApp: React.FC = () => {
   const loadAllData = useCallback(async () => {
     if (!user) return;
     setLoadingData(true);
+    setDataError(null);
     try {
       const [dashRes, accRes, catRes] = await Promise.all([
         apiRequest<DashboardData>('/api/analytics/dashboard'),
@@ -105,8 +107,9 @@ const MainApp: React.FC = () => {
       setDashboardData(dashRes);
       setAccounts(accRes.accounts || []);
       setCategories(catRes.categories || []);
-    } catch (err) {
+    } catch (err: any) {
       console.error('Error loading PRYORA data:', err);
+      setDataError(err?.message || 'Could not load your financial workspace.');
     } finally {
       setLoadingData(false);
     }
@@ -146,6 +149,27 @@ const MainApp: React.FC = () => {
       setCurrentView('app');
     }
   }, [user, currentView, emailVerificationPending]);
+
+  // Global keyboard shortcut: press 'n' outside inputs to quickly record a transaction
+  useEffect(() => {
+    if (!user || !user.onboarding_completed || currentView !== 'app') return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      const tag = target?.tagName?.toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || target?.isContentEditable) {
+        return;
+      }
+      if (e.key === 'n' && !isTxModalOpen && !receiptTxId) {
+        e.preventDefault();
+        setTxToEdit(null);
+        setInitialTxData(undefined);
+        setIsTxModalOpen(true);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [user, currentView, isTxModalOpen, receiptTxId]);
 
   if (isLoading) {
     return (
@@ -283,6 +307,19 @@ const MainApp: React.FC = () => {
 
       {/* Main Content Area (extra bottom padding on mobile for floating dock) */}
       <main className="app-content flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-5 sm:pt-6 pb-24 lg:pb-12 relative z-10">
+        {dataError && (
+          <div className="mb-5 p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-rose-800 dark:text-rose-200">
+            <span>{dataError}</span>
+            <button
+              type="button"
+              onClick={loadAllData}
+              className="px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold shrink-0 self-start sm:self-auto"
+            >
+              Retry
+            </button>
+          </div>
+        )}
+
         {activeTab === 'dashboard' && (
           <DashboardView
             data={dashboardData}

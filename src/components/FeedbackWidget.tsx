@@ -141,7 +141,7 @@ export const FeedbackWidget: React.FC<FeedbackWidgetProps> = ({
         onClick={handleOpen}
         aria-label="Send feedback about PRYORA"
         title="Send feedback about PRYORA"
-        className={`fixed right-4 sm:right-6 z-40 h-10 px-3.5 rounded-xl bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 text-white border border-slate-700/80 dark:border-slate-700 shadow-lg shadow-slate-950/20 inline-flex items-center gap-2 text-xs font-semibold transition-all hover:-translate-y-0.5 active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
+        className={`fixed right-4 sm:right-6 z-40 h-10 w-10 px-0 justify-center sm:w-auto sm:px-3.5 rounded-xl bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 text-white border border-slate-700/80 dark:border-slate-700 shadow-lg shadow-slate-950/20 inline-flex items-center gap-2 text-xs font-semibold transition-all hover:-translate-y-0.5 active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
           hasMobileDock ? 'bottom-20 lg:bottom-6' : 'bottom-5'
         }`}
       >

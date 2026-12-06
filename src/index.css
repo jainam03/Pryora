@@ -39,6 +39,10 @@
     font-family: var(--font-display);
   }
 
+  .font-mono {
+    font-variant-numeric: tabular-nums;
+  }
+
   /* Restore pointer cursor on all interactive controls across desktop (Tailwind v4 defaults buttons to cursor: default) */
   a[href],
   button:not(:disabled),
