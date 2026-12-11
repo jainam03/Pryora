@@ -440,7 +440,7 @@ export function GlassReveal({ word, shown, keep = false, children }: { word: Rea
           style={wide ? { width: `calc(${wide.word}px * ${open})`, opacity: open } : { maxWidth: `calc(999px * ${open})`, opacity: open }}
         >
           {/* (The space between the icon and the word is the word's own, so it opens with it: `--glass-gap`, else half an em.) */}
-          <span ref={text} className="block w-max ps-[var(--glass-gap,0.5em)] whitespace-nowrap">
+          <span ref={text} className="block w-max ps-(--glass-gap,0.5em) whitespace-nowrap">
             {word}
           </span>
         </span>
