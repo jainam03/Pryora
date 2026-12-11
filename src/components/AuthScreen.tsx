@@ -12,6 +12,9 @@ import React, { useState, useEffect } from 'react';
 import { useAuth, mapAuthError } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { isFirebaseConfigured } from '../lib/firebase';
+import { GlassButton } from './liquid-glass/glass-button';
+import { GlassCard } from './liquid-glass/glass-card';
+import { GlassTabs } from './liquid-glass/glass-tabs';
 import {
   ArrowLeft,
   ArrowRight,
@@ -265,7 +268,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
             </p>
           </div>
 
-          <div className="bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800/90 p-6 sm:p-7 shadow-xl shadow-slate-950/5 dark:shadow-black/40 rounded-3xl">
+          <GlassCard className="rounded-3xl border border-slate-200/70 p-6 sm:p-7 shadow-xl shadow-slate-950/5 dark:border-white/10 dark:shadow-black/40">
             {emailVerificationPending ? (
               <section aria-live="polite" className="space-y-4">
                 <div className="w-11 h-11 rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto">
@@ -326,38 +329,22 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
             ) : (
               <>
             {/* Mode Tabs */}
-            <div className="grid grid-cols-2 gap-1 p-1 bg-slate-100 dark:bg-slate-950/80 rounded-xl border border-slate-200/80 dark:border-slate-800 mb-5">
-              <button
-                type="button"
-                onClick={() => {
-                  setMode('signin');
-                  setError(null);
-                  setNotice(null);
-                }}
-                className={`py-2 text-xs font-bold rounded-lg transition-all whitespace-nowrap ${
-                  mode === 'signin'
-                    ? 'bg-white dark:bg-slate-800 text-slate-950 dark:text-white shadow-xs'
-                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
-                }`}
-              >
-                Sign In
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setMode('signup');
-                  setError(null);
-                  setNotice(null);
-                }}
-                className={`py-2 text-xs font-bold rounded-lg transition-all whitespace-nowrap ${
-                  mode === 'signup'
-                    ? 'bg-white dark:bg-slate-800 text-slate-950 dark:text-white shadow-xs'
-                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
-                }`}
-              >
-                Create Account
-              </button>
-            </div>
+            <GlassTabs
+              aria-label="Sign-in mode"
+              value={mode}
+              onValueChange={value => {
+                setMode(value);
+                setError(null);
+                setNotice(null);
+              }}
+              options={[
+                { value: 'signin', label: 'Sign In' },
+                { value: 'signup', label: 'Create Account' },
+              ]}
+              size="lg"
+              highlightClassName="bg-white dark:bg-slate-800"
+              className="mb-5 w-full justify-between rounded-xl"
+            />
 
             {error && (
               <div className="mb-4 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800/80 text-rose-700 dark:text-rose-200 text-xs leading-relaxed">
@@ -374,12 +361,14 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
             {isFirebaseConfigured && (
               <>
                 {/* Google Sign-In — harmonized across light and dark modes */}
-                <button
+                <GlassButton
                   id="btn_google_signin"
                   type="button"
                   onClick={handleGoogleSignIn}
                   disabled={googleLoading || loading}
-                  className="w-full h-11 px-4 rounded-xl bg-white hover:bg-slate-50 dark:bg-slate-800/90 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700/80 text-slate-900 dark:text-white font-semibold text-xs flex items-center justify-center gap-2.5 transition-colors shadow-2xs disabled:opacity-50"
+                  size="lg"
+                  pull={false}
+                  className="w-full rounded-xl"
                 >
                   <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
                     <path
@@ -400,7 +389,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                     />
                   </svg>
                   <span>{googleLoading ? 'Verifying Google account...' : 'Continue with Google'}</span>
-                </button>
+                </GlassButton>
 
                 {/* Clean Flex Divider */}
                 <div className="flex items-center gap-3 my-5">
@@ -531,11 +520,14 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                 </div>
               )}
 
-              <button
+              <GlassButton
                 id="btn_auth_continue"
                 type="submit"
                 disabled={loading || googleLoading}
-                className="w-full h-11 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-md shadow-emerald-500/20 disabled:opacity-50"
+                material="tinted"
+                size="lg"
+                pull={false}
+                className="w-full rounded-xl bg-emerald-500 text-slate-950 hover:bg-emerald-400"
               >
                 <span>
                   {loading
@@ -547,7 +539,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                       : 'Sign In'}
                 </span>
                 <ArrowRight className="w-4 h-4" />
-              </button>
+              </GlassButton>
             </form>
 
             {/* Compact Side-by-Side Secondary Options */}
@@ -576,7 +568,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
             </div>
               </>
             )}
-          </div>
+          </GlassCard>
 
           {/* Honest Security Footer */}
           <div className="mt-5 flex items-center justify-center gap-2 text-[11px] text-slate-500 dark:text-slate-400">

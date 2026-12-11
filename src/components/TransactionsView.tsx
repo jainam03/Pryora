@@ -233,7 +233,7 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
       </div>
 
       {/* Prominent Top Search Bar & Filters */}
-      <div className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl p-5 sm:p-6 rounded-2xl border border-slate-200/80 dark:border-white/10 shadow-xs dark:shadow-slate-950/40 space-y-4 transition-colors">
+      <div className="liquid-glass-card p-5 sm:p-6 rounded-2xl border border-slate-200/80 dark:border-white/10 shadow-xs dark:shadow-slate-950/40 space-y-4 transition-colors">
         {/* Main Search Input */}
         <div className="relative flex items-center">
           <Search className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3.5 pointer-events-none" />
@@ -484,7 +484,7 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
       )}
 
       {/* Transactions Table */}
-      <div className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl rounded-2xl border border-slate-200/80 dark:border-white/10 shadow-xs dark:shadow-slate-950/40 overflow-hidden">
+      <div className="liquid-glass-card rounded-2xl border border-slate-200/80 dark:border-white/10 shadow-xs dark:shadow-slate-950/40 overflow-hidden">
         {loading ? (
           <div className="px-6 py-12 text-center text-xs text-slate-400 dark:text-slate-500">
             Updating ledger...

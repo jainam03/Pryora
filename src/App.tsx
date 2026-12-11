@@ -292,9 +292,10 @@ const MainApp: React.FC = () => {
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans antialiased transition-colors relative selection:bg-emerald-500 selection:text-slate-950">
       {/* Ambient background glows for liquid glass aesthetic */}
-      <div className="pointer-events-none fixed inset-0 overflow-hidden z-0 opacity-25 dark:opacity-15" aria-hidden="true">
-        <div className="absolute -top-40 left-1/2 -translate-x-1/2 w-[650px] h-[350px] bg-gradient-to-tr from-emerald-500/25 via-teal-400/20 to-blue-500/15 rounded-full blur-3xl" />
-        <div className="absolute top-1/3 -right-20 w-[450px] h-[300px] bg-gradient-to-br from-indigo-500/15 to-purple-500/15 rounded-full blur-3xl" />
+      <div className="pointer-events-none fixed inset-0 overflow-hidden z-0 opacity-60 dark:opacity-30" aria-hidden="true">
+        <div className="glass-ambient glass-ambient-one absolute -top-40 left-1/2 -translate-x-1/2 w-[760px] h-[420px] bg-gradient-to-tr from-emerald-400/45 via-teal-300/30 to-sky-400/25 rounded-full blur-3xl" />
+        <div className="glass-ambient glass-ambient-two absolute top-1/3 -right-20 w-[520px] h-[360px] bg-gradient-to-br from-indigo-400/35 to-fuchsia-400/30 rounded-full blur-3xl" />
+        <div className="glass-ambient glass-ambient-three absolute -bottom-48 left-1/4 w-[560px] h-[360px] bg-gradient-to-tr from-cyan-300/30 to-emerald-300/30 rounded-full blur-3xl" />
       </div>
 
       {/* Navigation Header */}

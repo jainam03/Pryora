@@ -14,6 +14,8 @@ import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { PWAInstallButton } from './PWAInstallButton';
 import { AccountSettingsModal } from './AccountSettingsModal';
+import { GlassButton } from './liquid-glass/glass-button';
+import { GlassCard } from './liquid-glass/glass-card';
 import {
   LayoutDashboard,
   ReceiptText,
@@ -85,7 +87,7 @@ export const Navigation: React.FC<NavigationProps> = ({
   return (
     <>
       {/* Top Header Bar */}
-      <header className="sticky top-0 z-40 bg-white/85 dark:bg-slate-950/85 backdrop-blur-xl border-b border-slate-200/80 dark:border-slate-800/90 transition-colors">
+      <GlassCard className="sticky top-0 z-40 rounded-none border-b border-slate-200/70 p-0 transition-colors dark:border-slate-800/70">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6">
           <div className="flex items-center justify-between gap-3 xl:gap-5 h-16">
             {/* Left: Brand Logo */}
@@ -105,7 +107,7 @@ export const Navigation: React.FC<NavigationProps> = ({
             {/* Center: Desktop Navigation Rail (visible from lg+ so tablets/laptops 1024px+ have direct tab access) */}
             <nav
               aria-label="Workspace navigation"
-              className="hidden lg:flex items-center gap-0.5 p-1 bg-slate-100/90 dark:bg-slate-900/90 rounded-xl border border-slate-200/80 dark:border-slate-800 min-w-0 overflow-x-auto no-scrollbar"
+              className="hidden lg:flex items-center gap-0.5 p-1 liquid-glass rounded-xl border border-slate-200/70 dark:border-slate-700/70 min-w-0 overflow-x-auto no-scrollbar"
             >
               {allNavItems.map(item => {
                 const Icon = item.icon;
@@ -132,16 +134,19 @@ export const Navigation: React.FC<NavigationProps> = ({
             {/* Right Header Actions — strictly single-line, zero cramping */}
             <div className="flex items-center gap-2 shrink-0">
               {/* Quick Record Button */}
-              <button
+              <GlassButton
                 id="btn_header_add_transaction"
                 type="button"
                 onClick={onOpenTransactionModal}
-                className="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs px-3 py-2 rounded-lg inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 active:scale-[0.98]"
+                material="tinted"
+                size="sm"
+                pull={false}
+                className="rounded-lg bg-emerald-500 text-slate-950 hover:bg-emerald-400"
               >
                 <Plus className="w-3.5 h-3.5 stroke-[2.5] shrink-0" />
                 <span className="hidden sm:inline 2xl:hidden">Expense</span>
                 <span className="hidden 2xl:inline">Log Expense</span>
-              </button>
+              </GlassButton>
 
               {/* Install PWA Button (Desktop Header) */}
               <div className="hidden xl:block shrink-0">
@@ -301,10 +306,10 @@ export const Navigation: React.FC<NavigationProps> = ({
             </div>
           </div>
         )}
-      </header>
+      </GlassCard>
 
       {/* Mobile Floating Bottom Dock (Quick thumb access on mobile phones) */}
-      <nav aria-label="Mobile navigation" className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/90 dark:bg-slate-950/90 backdrop-blur-xl border-t border-slate-200/80 dark:border-white/10 px-2 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-18px_rgba(15,23,42,.35)]">
+      <nav aria-label="Mobile navigation" className="lg:hidden fixed bottom-0 inset-x-0 z-40 liquid-glass border-t border-slate-200/80 dark:border-white/10 px-2 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-18px_rgba(15,23,42,.35)]">
         <div className="flex items-center justify-around max-w-md mx-auto">
           {primaryNavItems.slice(0, 2).map(item => {
             const Icon = item.icon;

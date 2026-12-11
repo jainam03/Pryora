@@ -52,7 +52,10 @@ async function startServer() {
   });
 
   server.listen(PORT, HOST, () => {
-    console.log(`PRYORA Personal Finance OS is listening at http://${HOST}:${PORT}`);
+    // 0.0.0.0 is a bind address, not a valid browser destination. Keep binding on
+    // all interfaces, but print a URL the local developer can open directly.
+    const displayHost = HOST === '0.0.0.0' || HOST === '::' ? 'localhost' : HOST;
+    console.log(`PRYORA Personal Finance OS is listening at http://${displayHost}:${PORT} (bound to ${HOST})`);
   });
 
   const gracefulShutdown = (signal: string) => {

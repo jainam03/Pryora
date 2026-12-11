@@ -3,6 +3,7 @@
  */
 
 import React, { useState } from 'react';
+import { GlassCard } from './liquid-glass/glass-card';
 import * as XLSX from 'xlsx';
 import { Account, Category } from '../types';
 import { apiRequest, getStoredToken } from '../lib/api';
@@ -205,7 +206,7 @@ export const DataHubView: React.FC<DataHubViewProps> = ({
       {/* Secondary Modules: Exports, Backups, Reset & Account Deletion */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Card 1: Export Ledger (Excel .xlsx & CSV) */}
-        <div className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl p-5 sm:p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs flex flex-col justify-between space-y-4">
+        <GlassCard className="p-5 sm:p-6 rounded-2xl shadow-xs flex flex-col justify-between space-y-4">
           <div className="space-y-3">
             <div className="flex items-center gap-2.5">
               <div className="w-9 h-9 rounded-xl bg-blue-500/10 text-blue-700 dark:text-blue-400 flex items-center justify-center border border-blue-500/20">
@@ -262,10 +263,10 @@ export const DataHubView: React.FC<DataHubViewProps> = ({
               </div>
             )}
           </div>
-        </div>
+        </GlassCard>
 
         {/* Card 2: Complete JSON Backup & Restore */}
-        <div className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl p-5 sm:p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs flex flex-col justify-between space-y-4">
+        <GlassCard className="p-5 sm:p-6 rounded-2xl shadow-xs flex flex-col justify-between space-y-4">
           <div className="space-y-3">
             <div className="flex items-center gap-2.5">
               <div className="w-9 h-9 rounded-xl bg-purple-500/10 text-purple-700 dark:text-purple-400 flex items-center justify-center border border-purple-500/20">
@@ -315,10 +316,10 @@ export const DataHubView: React.FC<DataHubViewProps> = ({
               </div>
             )}
           </div>
-        </div>
+        </GlassCard>
 
         {/* Card 3: Clear Transactions */}
-        <div className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl p-5 sm:p-6 rounded-2xl border border-amber-200/80 dark:border-amber-900/40 shadow-xs flex flex-col justify-between space-y-4">
+        <div className="liquid-glass-card p-5 sm:p-6 rounded-2xl border border-amber-200/80 dark:border-amber-900/40 shadow-xs flex flex-col justify-between space-y-4">
           <div className="space-y-3">
             <div className="flex items-center gap-2.5">
               <div className="w-9 h-9 rounded-xl bg-amber-500/10 text-amber-700 dark:text-amber-400 flex items-center justify-center border border-amber-500/20">
@@ -360,7 +361,7 @@ export const DataHubView: React.FC<DataHubViewProps> = ({
         </div>
 
         {/* Card 4: Permanent Account & Data Deletion */}
-        <div className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl p-5 sm:p-6 rounded-2xl border border-rose-200/80 dark:border-rose-900/40 shadow-xs flex flex-col justify-between space-y-4">
+        <div className="liquid-glass-card p-5 sm:p-6 rounded-2xl border border-rose-200/80 dark:border-rose-900/40 shadow-xs flex flex-col justify-between space-y-4">
           <div className="space-y-3">
             <div className="flex items-center gap-2.5">
               <div className="w-9 h-9 rounded-xl bg-rose-500/10 text-rose-700 dark:text-rose-400 flex items-center justify-center border border-rose-500/20">

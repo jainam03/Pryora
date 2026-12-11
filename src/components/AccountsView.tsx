@@ -15,6 +15,7 @@ import { formatMinorUnits } from '../lib/currency';
 import { useAuth } from '../context/AuthContext';
 import { AccountIcon } from './common/Icon';
 import { ConfirmDialog } from './common/ConfirmDialog';
+import { GlassCard } from './liquid-glass/glass-card';
 import {
   Landmark,
   CreditCard,
@@ -231,7 +232,7 @@ export const AccountsView: React.FC<AccountsViewProps> = ({ accounts, onRefresh 
       </div>
 
       {/* Net Worth Summary Strip (Liquid Glass) */}
-      <div className="bg-slate-900 dark:bg-slate-900/90 text-white p-5 sm:p-6 rounded-3xl border border-slate-800 dark:border-white/10 shadow-xl backdrop-blur-xl grid grid-cols-1 md:grid-cols-3 gap-6">
+      <GlassCard material="tinted" className="bg-slate-900 text-white p-5 sm:p-6 rounded-3xl border border-slate-800 dark:border-white/10 shadow-xl grid grid-cols-1 md:grid-cols-3 gap-6">
         <div>
           <span className="text-xs text-slate-400 dark:text-slate-400 font-bold uppercase tracking-wider">Total Net Worth</span>
           <div className="text-3xl font-black text-white mt-1 tracking-tight">
@@ -255,7 +256,7 @@ export const AccountsView: React.FC<AccountsViewProps> = ({ accounts, onRefresh 
           </div>
           <p className="text-xs text-slate-400 mt-1">{creditAccounts.length + loanAccounts.length} liability account(s)</p>
         </div>
-      </div>
+      </GlassCard>
 
       {accountError && (
         <div className="p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-900/40 text-rose-800 dark:text-rose-300 text-xs flex items-center justify-between animate-in fade-in">
@@ -273,7 +274,7 @@ export const AccountsView: React.FC<AccountsViewProps> = ({ accounts, onRefresh 
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {assetAccounts.map(acc => (
-            <div key={acc.id} className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl p-5 rounded-3xl border border-slate-200/80 dark:border-white/10 shadow-xs dark:shadow-slate-950/40 flex flex-col justify-between space-y-4 hover:border-slate-300 dark:hover:border-slate-700 transition-all">
+            <div key={acc.id} className="liquid-glass-card p-5 rounded-3xl border border-slate-200/80 dark:border-white/10 shadow-xs dark:shadow-slate-950/40 flex flex-col justify-between space-y-4 hover:border-slate-300 dark:hover:border-slate-700 transition-all">
               <div className="flex items-start justify-between">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-800 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700 shadow-2xs">
@@ -332,7 +333,7 @@ export const AccountsView: React.FC<AccountsViewProps> = ({ accounts, onRefresh 
               const utilization = limit > 0 ? Math.round((owed / limit) * 100) : 0;
 
               return (
-                <div key={card.id} className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl p-5 sm:p-6 rounded-3xl border border-slate-200/80 dark:border-white/10 shadow-xs dark:shadow-slate-950/40 space-y-4 hover:border-slate-300 dark:hover:border-slate-700 transition-all">
+                <div key={card.id} className="liquid-glass-card p-5 sm:p-6 rounded-3xl border border-slate-200/80 dark:border-white/10 shadow-xs dark:shadow-slate-950/40 space-y-4 hover:border-slate-300 dark:hover:border-slate-700 transition-all">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="flex items-center gap-3 min-w-0 flex-1">
                       <div className="w-10 h-10 rounded-2xl bg-rose-50 dark:bg-rose-950/50 border border-rose-100 dark:border-rose-900/40 flex items-center justify-center text-rose-600 dark:text-rose-400 shadow-2xs shrink-0">
