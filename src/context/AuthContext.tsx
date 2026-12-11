@@ -57,6 +57,8 @@ export function mapAuthError(err: any, fallback = 'Authentication failed. Please
       return 'Too many attempts. Please wait a few minutes before trying again.';
     case 'auth/popup-blocked':
       return 'Sign-in popup was blocked by your browser. Please allow popups for this site and try again.';
+    case 'auth/unauthorized-domain':
+      return 'This site is not authorized for Google Sign-In. For local development, add localhost to Firebase Console → Authentication → Settings → Authorized domains, then reload PRYORA.';
     case 'auth/popup-closed-by-user':
     case 'auth/cancelled-popup-request':
       return 'Google Sign-In was cancelled before completion.';
