@@ -8,7 +8,6 @@ import { apiRequest } from '../lib/api';
 import { formatMinorUnits } from '../lib/currency';
 import { useAuth } from '../context/AuthContext';
 import { ConfirmDialog } from './common/ConfirmDialog';
-import { GlassCard } from './liquid-glass/glass-card';
 import {
   CalendarClock,
   Plus,
@@ -226,8 +225,8 @@ export const SubscriptionsView: React.FC<SubscriptionsViewProps> = ({
         </div>
       )}
 
-      {/* Summary Cards (Liquid Glass) */}
-      <GlassCard className="p-5 sm:p-6 rounded-3xl grid grid-cols-1 sm:grid-cols-3 gap-5">
+      {/* Summary Cards */}
+      <div className="bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xs grid grid-cols-1 sm:grid-cols-3 gap-5">
         <div>
           <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Monthly Recurring Commitment</span>
           <div className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white mt-1 tracking-tight">
@@ -253,7 +252,7 @@ export const SubscriptionsView: React.FC<SubscriptionsViewProps> = ({
           </div>
           <p className="text-xs text-slate-400 dark:text-slate-500 mt-1">Annual subscription burn rate</p>
         </div>
-      </GlassCard>
+      </div>
 
       {/* Rules List */}
       {loading ? (
@@ -263,7 +262,7 @@ export const SubscriptionsView: React.FC<SubscriptionsViewProps> = ({
           ))}
         </div>
       ) : rules.length === 0 ? (
-        <div className="liquid-glass-card p-12 rounded-3xl border border-slate-200/80 dark:border-white/10 text-center space-y-3">
+        <div className="bg-white dark:bg-slate-900 p-12 rounded-3xl border border-slate-200/80 dark:border-slate-800 text-center space-y-3">
           <CalendarClock className="w-10 h-10 text-slate-300 dark:text-slate-600 mx-auto" />
           <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200">No subscriptions or recurring obligations tracked</h3>
           <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
@@ -280,7 +279,7 @@ export const SubscriptionsView: React.FC<SubscriptionsViewProps> = ({
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {rules.map(rule => (
-            <div key={rule.id} className="liquid-glass-card p-5 sm:p-6 rounded-3xl border border-slate-200/80 dark:border-white/10 shadow-xs dark:shadow-slate-950/40 flex flex-col justify-between space-y-4 hover:border-slate-300 dark:hover:border-slate-700 transition-all">
+            <div key={rule.id} className="bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xs dark:shadow-slate-950/40 flex flex-col justify-between space-y-4 hover:border-slate-300 dark:hover:border-slate-700 transition-all">
               <div className="flex items-start justify-between">
                 <div>
                   <div className="flex items-center gap-2">

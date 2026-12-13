@@ -16,7 +16,6 @@ import { formatMinorUnits, SUPPORTED_CURRENCIES } from '../lib/currency';
 import { useAuth } from '../context/AuthContext';
 import { CategoryIcon, AccountIcon } from './common/Icon';
 import { ConfirmDialog } from './common/ConfirmDialog';
-import { GlassCard } from './liquid-glass/glass-card';
 import { apiRequest } from '../lib/api';
 import {
   TrendingDown,
@@ -159,7 +158,7 @@ const DailyExpenseSparklineCard: React.FC<DailyExpenseSparklineCardProps> = ({
   const activeDay = days[activeIndex];
 
   return (
-    <GlassCard className="rounded-2xl border border-slate-200/70 p-5 sm:p-6 shadow-xs dark:border-white/10 dark:shadow-slate-950/40">
+    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-xs dark:border-slate-800 dark:shadow-slate-950/40">
       
       {/* Top Header & Stat Summary */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5">
@@ -462,7 +461,7 @@ const DailyExpenseSparklineCard: React.FC<DailyExpenseSparklineCardProps> = ({
         )}
       </div>
 
-    </GlassCard>
+    </div>
   );
 };
 
@@ -610,7 +609,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     <div className="space-y-6 pb-12">
 
       {/* Hero: Quick Expense Tracker Widget */}
-      <GlassCard className="rounded-2xl p-5 sm:p-6 relative overflow-hidden transition-colors">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs p-5 sm:p-6 relative overflow-hidden transition-colors">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-9 h-9 rounded-xl bg-rose-500 text-white flex items-center justify-center shadow-sm shadow-rose-500/20 shrink-0">
@@ -804,7 +803,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </div>
           </div>
         </form>
-      </GlassCard>
+      </div>
 
       {/* Daily Expense Summary Card with Weekly Sparkline */}
       <DailyExpenseSparklineCard
@@ -820,7 +819,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         
         {/* Today's Spend */}
-        <GlassCard className="p-5 sm:p-6 rounded-2xl shadow-xs flex flex-col justify-between h-full">
+        <div className="bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs flex flex-col justify-between h-full">
           <div>
             <div className="flex items-center justify-between gap-2 mb-2.5">
               <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Today's Spend</span>
@@ -833,10 +832,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           <div className="text-xs text-slate-500 dark:text-slate-400 mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 truncate">
             Recorded for today ({todayStr})
           </div>
-        </GlassCard>
+        </div>
 
         {/* This Month's Expenses */}
-        <GlassCard className="p-5 sm:p-6 rounded-2xl shadow-xs flex flex-col justify-between h-full">
+        <div className="bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs flex flex-col justify-between h-full">
           <div>
             <div className="flex items-center justify-between gap-2 mb-2.5">
               <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">This Month's Total</span>
@@ -849,10 +848,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           <div className="text-xs text-slate-500 dark:text-slate-400 mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 truncate">
             Last Month: <span className="font-mono tabular-nums font-semibold text-slate-700 dark:text-slate-300">{formatMinorUnits(summary.prev_month_expenses_minor, currency)}</span>
           </div>
-        </GlassCard>
+        </div>
 
         {/* Available Spending Balance (Assets) */}
-        <GlassCard className="p-5 sm:p-6 rounded-2xl shadow-xs flex flex-col justify-between h-full">
+        <div className="bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs flex flex-col justify-between h-full">
           <div>
             <div className="flex items-center justify-between gap-2 mb-2.5">
               <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Available Balance</span>
@@ -865,10 +864,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           <div className="text-xs text-slate-500 dark:text-slate-400 mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 truncate">
             Across {accounts.length} active account{accounts.length === 1 ? '' : 's'}
           </div>
-        </GlassCard>
+        </div>
 
         {/* Monthly Income / Inflow */}
-        <GlassCard className="p-5 sm:p-6 rounded-2xl shadow-xs flex flex-col justify-between h-full">
+        <div className="bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs flex flex-col justify-between h-full">
           <div>
             <div className="flex items-center justify-between gap-2 mb-2.5">
               <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Month's Income</span>
@@ -884,7 +883,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               {formatMinorUnits(summary.net_cash_flow_minor, currency)}
             </strong>
           </div>
-        </GlassCard>
+        </div>
 
       </div>
 
@@ -892,7 +891,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
         
         {/* Left 2 Cols: Recent Expenses List */}
-        <div className="lg:col-span-2 liquid-glass-card rounded-2xl border border-slate-200/80 dark:border-white/10 shadow-xs overflow-hidden">
+        <div className="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs overflow-hidden">
           <div className="px-5 sm:px-6 py-4 flex items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800">
             <h3 className="text-sm font-bold text-slate-900 dark:text-white">Recent Expenses</h3>
             <button
@@ -984,7 +983,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
 
         {/* Right Col: Your Accounts Quick View */}
-        <div className="liquid-glass-card rounded-2xl border border-slate-200/80 dark:border-white/10 shadow-xs overflow-hidden">
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs overflow-hidden">
           <div className="px-5 sm:px-6 py-4 flex items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800">
             <div className="flex items-center gap-2 min-w-0">
               <CreditCard className="w-4 h-4 text-slate-500 dark:text-slate-400 shrink-0" />
@@ -1043,7 +1042,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           <button
             type="button"
             onClick={() => onNavigateTab('budgets')}
-            className="text-left p-5 rounded-2xl liquid-glass-card border border-slate-200/80 dark:border-white/10 shadow-2xs hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-xs transition-all cursor-pointer group flex flex-col justify-between h-full"
+            className="text-left p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-2xs hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-xs transition-all cursor-pointer group flex flex-col justify-between h-full"
           >
             <div>
               <div className="flex items-center justify-between gap-2 mb-3">
@@ -1067,7 +1066,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           <button
             type="button"
             onClick={() => onNavigateTab('subscriptions')}
-            className="text-left p-5 rounded-2xl liquid-glass-card border border-slate-200/80 dark:border-white/10 shadow-2xs hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-xs transition-all cursor-pointer group flex flex-col justify-between h-full"
+            className="text-left p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-2xs hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-xs transition-all cursor-pointer group flex flex-col justify-between h-full"
           >
             <div>
               <div className="flex items-center justify-between gap-2 mb-3">
@@ -1091,7 +1090,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           <button
             type="button"
             onClick={() => onNavigateTab('goals')}
-            className="text-left p-5 rounded-2xl liquid-glass-card border border-slate-200/80 dark:border-white/10 shadow-2xs hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-xs transition-all cursor-pointer group flex flex-col justify-between h-full"
+            className="text-left p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-2xs hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-xs transition-all cursor-pointer group flex flex-col justify-between h-full"
           >
             <div>
               <div className="flex items-center justify-between gap-2 mb-3">
@@ -1115,7 +1114,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           <button
             type="button"
             onClick={() => onNavigateTab('analytics')}
-            className="text-left p-5 rounded-2xl liquid-glass-card border border-slate-200/80 dark:border-white/10 shadow-2xs hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-xs transition-all cursor-pointer group flex flex-col justify-between h-full"
+            className="text-left p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-2xs hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-xs transition-all cursor-pointer group flex flex-col justify-between h-full"
           >
             <div>
               <div className="flex items-center justify-between gap-2 mb-3">

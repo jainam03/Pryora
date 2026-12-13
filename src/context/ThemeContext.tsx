@@ -3,7 +3,7 @@
  * 
  * Supports:
  * - Light mode
- * - Dark mode (deep slate-950 / zinc-950 with liquid glass overlays)
+ * - Dark mode (deep slate-950 / zinc-950)
  * - System preference detection with live listener
  * - Persistent choice in safe storage (safe for sandboxed iframes)
  */

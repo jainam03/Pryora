@@ -9,7 +9,6 @@ import { formatMinorUnits } from '../lib/currency';
 import { useAuth } from '../context/AuthContext';
 import { CategoryIcon } from './common/Icon';
 import { ConfirmDialog } from './common/ConfirmDialog';
-import { GlassCard } from './liquid-glass/glass-card';
 import {
   PieChart,
   Plus,
@@ -140,8 +139,8 @@ export const BudgetsView: React.FC<BudgetsViewProps> = ({ categories, onDataChan
         </button>
       </div>
 
-      {/* Summary Strip (Liquid Glass) */}
-      <GlassCard className="p-5 sm:p-6 rounded-3xl grid grid-cols-1 sm:grid-cols-3 gap-5">
+      {/* Summary Strip */}
+      <div className="bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xs grid grid-cols-1 sm:grid-cols-3 gap-5">
         <div>
           <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Total Monthly Budget</span>
           <div className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white mt-1 tracking-tight">
@@ -169,7 +168,7 @@ export const BudgetsView: React.FC<BudgetsViewProps> = ({ categories, onDataChan
             {summary.days_remaining || 0} day(s) remaining in this month
           </div>
         </div>
-      </GlassCard>
+      </div>
 
       {/* Budgets List */}
       {loading ? (
@@ -179,7 +178,7 @@ export const BudgetsView: React.FC<BudgetsViewProps> = ({ categories, onDataChan
           ))}
         </div>
       ) : budgets.length === 0 ? (
-        <div className="liquid-glass-card p-12 rounded-3xl border border-slate-200/80 dark:border-white/10 text-center space-y-3">
+        <div className="bg-white dark:bg-slate-900 p-12 rounded-3xl border border-slate-200/80 dark:border-slate-800 text-center space-y-3">
           <PieChart className="w-10 h-10 text-slate-300 dark:text-slate-600 mx-auto" />
           <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200">No category budgets established yet</h3>
           <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
@@ -196,7 +195,7 @@ export const BudgetsView: React.FC<BudgetsViewProps> = ({ categories, onDataChan
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {budgets.map(b => (
-            <div key={b.id} className="liquid-glass-card p-5 sm:p-6 rounded-3xl border border-slate-200/80 dark:border-white/10 shadow-xs dark:shadow-slate-950/40 space-y-4 hover:border-slate-300 dark:hover:border-slate-700 transition-all">
+            <div key={b.id} className="bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xs dark:shadow-slate-950/40 space-y-4 hover:border-slate-300 dark:hover:border-slate-700 transition-all">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-800 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700 shadow-2xs">

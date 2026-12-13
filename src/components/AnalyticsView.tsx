@@ -7,7 +7,6 @@ import { apiRequest } from '../lib/api';
 import { formatMinorUnits } from '../lib/currency';
 import { useAuth } from '../context/AuthContext';
 import { CategoryIcon } from './common/Icon';
-import { GlassCard } from './liquid-glass/glass-card';
 import {
   BarChart3,
   TrendingUp,
@@ -101,8 +100,8 @@ export const AnalyticsView: React.FC = () => {
         </div>
       </div>
 
-      {/* 6-Month Cash Flow Bar Chart (Liquid Glass) */}
-      <GlassCard className="p-5 sm:p-6 rounded-3xl space-y-6">
+      {/* 6-Month Cash Flow Bar Chart */}
+      <div className="bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h3 className="text-sm font-bold text-slate-900 dark:text-white">Historical Cash Flow (Past 6 Months)</h3>
@@ -160,13 +159,13 @@ export const AnalyticsView: React.FC = () => {
             })}
           </div>
         )}
-      </GlassCard>
+      </div>
 
-      {/* Grid: Category Spending & Merchant Analytics (Liquid Glass) */}
+      {/* Grid: Category Spending & Merchant Analytics */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         
         {/* Category Breakdown */}
-        <div className="liquid-glass-card p-5 sm:p-6 rounded-3xl border border-slate-200/80 dark:border-white/10 shadow-xs dark:shadow-slate-950/40 space-y-4">
+        <div className="bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xs dark:shadow-slate-950/40 space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-bold text-slate-900 dark:text-white">Category Spending Distribution</h3>
             <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
@@ -208,7 +207,7 @@ export const AnalyticsView: React.FC = () => {
         </div>
 
         {/* Top Merchants */}
-        <div className="liquid-glass-card p-5 sm:p-6 rounded-3xl border border-slate-200/80 dark:border-white/10 shadow-xs dark:shadow-slate-950/40 space-y-4">
+        <div className="bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xs dark:shadow-slate-950/40 space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-bold text-slate-900 dark:text-white">Top Payees & Merchants</h3>
             <ShoppingBag className="w-4 h-4 text-slate-400 dark:text-slate-500" />

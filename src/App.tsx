@@ -290,14 +290,7 @@ const MainApp: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans antialiased transition-colors relative selection:bg-emerald-500 selection:text-slate-950">
-      {/* Ambient background glows for liquid glass aesthetic */}
-      <div className="pointer-events-none fixed inset-0 overflow-hidden z-0 opacity-60 dark:opacity-30" aria-hidden="true">
-        <div className="glass-ambient glass-ambient-one absolute -top-40 left-1/2 -translate-x-1/2 w-[760px] h-[420px] bg-gradient-to-tr from-emerald-400/45 via-teal-300/30 to-sky-400/25 rounded-full blur-3xl" />
-        <div className="glass-ambient glass-ambient-two absolute top-1/3 -right-20 w-[520px] h-[360px] bg-gradient-to-br from-indigo-400/35 to-fuchsia-400/30 rounded-full blur-3xl" />
-        <div className="glass-ambient glass-ambient-three absolute -bottom-48 left-1/4 w-[560px] h-[360px] bg-gradient-to-tr from-cyan-300/30 to-emerald-300/30 rounded-full blur-3xl" />
-      </div>
-
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans antialiased transition-colors selection:bg-emerald-500 selection:text-slate-950">
       {/* Navigation Header */}
       <Navigation
         activeTab={activeTab}
@@ -307,7 +300,7 @@ const MainApp: React.FC = () => {
       />
 
       {/* Main Content Area (extra bottom padding on mobile for floating dock) */}
-      <main className="app-content flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-5 sm:pt-6 pb-24 lg:pb-12 relative z-10">
+      <main className="app-content flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-5 sm:pt-6 pb-24 lg:pb-12">
         {dataError && (
           <div className="mb-5 p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-rose-800 dark:text-rose-200">
             <span>{dataError}</span>

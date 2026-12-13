@@ -1,8 +1,8 @@
 /**
- * PRYORA Liquid Glass Navigation Bar & Mobile Dock
+ * PRYORA Navigation Bar & Mobile Dock
  * 
  * Features:
- * - Liquid glass frosted header with backdrop blur
+ * - Clean sticky top header bar
  * - Integrated Light / Dark / System theme toggle
  * - Responsive desktop tab bar
  * - Mobile bottom dock with quick actions & "More" sheet
@@ -14,8 +14,6 @@ import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { PWAInstallButton } from './PWAInstallButton';
 import { AccountSettingsModal } from './AccountSettingsModal';
-import { GlassButton } from './liquid-glass/glass-button';
-import { GlassCard } from './liquid-glass/glass-card';
 import {
   LayoutDashboard,
   ReceiptText,
@@ -87,7 +85,7 @@ export const Navigation: React.FC<NavigationProps> = ({
   return (
     <>
       {/* Top Header Bar */}
-      <GlassCard className="sticky top-0 z-40 rounded-none border-b border-slate-200/70 p-0 transition-colors dark:border-slate-800/70">
+      <header className="sticky top-0 z-40 bg-white/95 dark:bg-slate-950/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80 transition-colors">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6">
           <div className="flex items-center justify-between gap-3 xl:gap-5 h-16">
             {/* Left: Brand Logo */}
@@ -107,7 +105,7 @@ export const Navigation: React.FC<NavigationProps> = ({
             {/* Center: Desktop Navigation Rail (visible from lg+ so tablets/laptops 1024px+ have direct tab access) */}
             <nav
               aria-label="Workspace navigation"
-              className="hidden lg:flex items-center gap-0.5 p-1 liquid-glass rounded-xl border border-slate-200/70 dark:border-slate-700/70 min-w-0 overflow-x-auto no-scrollbar"
+              className="hidden lg:flex items-center gap-0.5 p-1 bg-slate-100/80 dark:bg-slate-900 rounded-xl border border-slate-200/70 dark:border-slate-800 min-w-0 overflow-x-auto no-scrollbar"
             >
               {allNavItems.map(item => {
                 const Icon = item.icon;
@@ -134,19 +132,16 @@ export const Navigation: React.FC<NavigationProps> = ({
             {/* Right Header Actions — strictly single-line, zero cramping */}
             <div className="flex items-center gap-2 shrink-0">
               {/* Quick Record Button */}
-              <GlassButton
+              <button
                 id="btn_header_add_transaction"
                 type="button"
                 onClick={onOpenTransactionModal}
-                material="tinted"
-                size="sm"
-                pull={false}
-                className="rounded-lg bg-emerald-500 text-slate-950 hover:bg-emerald-400"
+                className="h-8 px-3 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-[13px] inline-flex items-center justify-center gap-1.5 transition-all shadow-xs active:scale-95 whitespace-nowrap shrink-0"
               >
                 <Plus className="w-3.5 h-3.5 stroke-[2.5] shrink-0" />
                 <span className="hidden sm:inline 2xl:hidden">Expense</span>
                 <span className="hidden 2xl:inline">Log Expense</span>
-              </GlassButton>
+              </button>
 
               {/* Install PWA Button (Desktop Header) */}
               <div className="hidden xl:block shrink-0">
@@ -306,10 +301,10 @@ export const Navigation: React.FC<NavigationProps> = ({
             </div>
           </div>
         )}
-      </GlassCard>
+      </header>
 
       {/* Mobile Floating Bottom Dock (Quick thumb access on mobile phones) */}
-      <nav aria-label="Mobile navigation" className="lg:hidden fixed bottom-0 inset-x-0 z-40 liquid-glass border-t border-slate-200/80 dark:border-white/10 px-2 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-18px_rgba(15,23,42,.35)]">
+      <nav aria-label="Mobile navigation" className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-slate-950/95 backdrop-blur-md border-t border-slate-200/80 dark:border-slate-800 px-2 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-18px_rgba(15,23,42,.35)]">
         <div className="flex items-center justify-around max-w-md mx-auto">
           {primaryNavItems.slice(0, 2).map(item => {
             const Icon = item.icon;
